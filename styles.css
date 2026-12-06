@@ -198,3 +198,56 @@ html[lang="en"] .welcome-cover{font-family:system-ui,-apple-system,"Segoe UI",Ar
 .na7n-community-home .na7n-community-kicker{font-weight:750;font-size:12px;color:#71408d}
 .na7n-community-home .button{flex:none;text-align:center}
 @media(max-width:700px){.na7n-community-home{display:block}.na7n-community-home .button{margin-top:16px;display:inline-flex}}
+
+
+/* NA7N responsive message containment — shared by Arabic and English pages.
+   Use the available parent width, not viewport width, inside disclosures. */
+.notice, .boundary-box {
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+details, .na7n-learning-detail-body, .na7n-topic-body, .na7n-reading-end {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+details > summary {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+details :is(.notice, .boundary-box, .section, .content-card, .trust-strip, .trust-band) {
+  inline-size: 100%;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  box-sizing: border-box;
+  margin-inline: 0;
+}
+details :is(img, svg, video, iframe, input, select, textarea, pre) {
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  box-sizing: border-box;
+}
+details :is(.content-layout, .content-stack, .section-actions, .hero-actions) > * {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+details :is(table, pre) { display: block; max-inline-size: 100%; overflow-x: auto; }
+details :is(button, .button) { max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere; }
+dialog, [role="dialog"], [popover] {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  max-inline-size: calc(100vw - 24px);
+  max-block-size: calc(100vh - 24px);
+  max-block-size: calc(100dvh - 24px);
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 640px) {
+  details .notice { padding-inline: 14px !important; }
+  details .content-layout { grid-template-columns: minmax(0, 1fr); }
+}
