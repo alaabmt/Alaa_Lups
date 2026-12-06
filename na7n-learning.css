@@ -85,3 +85,34 @@ html[lang="en"] .na7n-newly .na7n-step-btn{font-family:system-ui,-apple-system,"
  .na7n-newly .na7n-learning-detail-body .content-card{padding:12px!important}
  .na7n-newly .na7n-learning-detail-body :is(.symptom-map,.treatment-map,.life-map,.pregnancy-map){grid-template-columns:1fr!important}
 }
+
+/* Keep expanded guide notes within their parent instead of viewport-wide notice sizing. */
+.na7n-newly .na7n-reading-end > details {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  box-sizing: border-box;
+  padding-inline: clamp(10px, 2vw, 14px);
+}
+.na7n-newly .na7n-reading-end > details > summary {
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.na7n-newly .na7n-reading-end > details > summary::after {
+  flex: 0 0 auto;
+}
+.na7n-newly .na7n-reading-end > details .notice {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  margin: 0 0 14px;
+  padding: clamp(12px, 2vw, 20px);
+  border-right-width: 1px;
+  border-inline-start: 4px solid var(--purple);
+  overflow-wrap: anywhere;
+}
+.na7n-newly .na7n-reading-end > details .content-card {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
