@@ -1,0 +1,31 @@
+# Production overlay (V1 §11). NOT used until the owner approves go-live (Phase 5).
+services:
+  app:      { restart: unless-stopped, read_only: true, tmpfs: [/tmp] }
+  worker:   { restart: unless-stopped, read_only: true, tmpfs: [/tmp] }
+  scheduler: { restart: unless-stopped, read_only: true, tmpfs: [/tmp] }
+  web:      { restart: unless-stopped }
+  db:       { restart: unless-stopped }
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    networks: [internal]
+  backup:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "-c", "apk add --no-cache gnupg >/dev/null && while true; do /backup.sh || echo 'backup FAILED'; sleep 21600; done"]
+    environment: { POSTGRES_USER: app_owner, POSTGRES_DB: na7n }
+    secrets: [db_password, backup_passphrase]
+    volumes:
+      - ./docker/backup/backup.sh:/backup.sh:ro
+      - storage:/var/www/html/storage:ro
+      - backups:/backups
+    networks: [internal]
+secrets:
+  backup_passphrase: { file: ./secrets/backup_passphrase }
+volumes:
+  caddy_data: {}
+  backups: {}
