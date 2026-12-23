@@ -117,8 +117,8 @@
   input.form?.addEventListener("submit", (e) => { e.preventDefault(); clearTimeout(wait); search(); (results.querySelector("a") || input).focus(); });
   document.querySelectorAll("[data-try]").forEach((b) => b.addEventListener("click", () => { input.value = b.textContent; search(); input.focus(); }));
 })();
-/* Old links such as index.html#self-management open the folded part first. */
+/* The four-step text moved to the patient tools page: old links such as index.html#self-management go there. */
 (() => {
-  const open = () => { let target = null; try { target = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (_) {} const box = target && target.closest("details"); if (box && !box.open) { box.open = true; target.scrollIntoView(); } };
-  addEventListener("hashchange", open); open();
+  const go = () => { if (/^#(self-management|daily-life)$/.test(location.hash)) location.replace((document.documentElement.lang === "en" ? "tools-en.html" : "tools.html") + location.hash); };
+  addEventListener("hashchange", go); go();
 })();
