@@ -10,7 +10,7 @@
     { id: "skin", side: "r", y: 34, at: [216, 62], name: t("الجلد والشعر", "Skin and hair"), text: t("قد يظهر طفح بأشكال مختلفة، وقد تزيد بعض أعراض الجلد بعد التعرض للشمس. وقد لا يبدو الطفح أحمر على البشرة الداكنة.", "A rash can take different forms, and some skin symptoms get worse after sun exposure. On darker skin a rash may not look red."), note: t("صورة واضحة، ومتى بدأ الطفح، وهل كان بعد الشمس؟", "A clear photo, when the rash started, and whether it came after sun."), guide: "skin-sun" },
     { id: "chest", side: "r", y: 112, at: [224, 166], name: t("الصدر", "Chest"), text: t("قد يكون لألم الصدر أو صعوبة التنفس أسباب مختلفة، وبعضها يحتاج إلى تقييم سريع.", "Chest pain or trouble breathing can have different causes, and some need quick assessment."), urgent: t("ألم جديد أو شديد في الصدر، أو صعوبة واضحة في التنفس: اطلب المساعدة الآن. لا تنتظر حتى تسجّل.", "New or severe chest pain, or clear trouble breathing: get help now. Do not wait to write it down."), stop: true, guide: "symptoms" },
     { id: "kidney", side: "r", y: 190, at: [220, 222], name: t("الكلى", "Kidneys"), text: t("قد لا تشعر بشيء في البداية. تحليل البول مهم، ولا يكفي الشعور الجيد وحده للاطمئنان.", "You may feel nothing at first. Urine tests matter: feeling well is not enough to be sure."), note: t("تاريخ آخر تحليل للبول. وهل لاحظت تورمًا في القدمين أو حول العينين، أو بولًا رغويًا يتكرر؟", "The date of your last urine test. Any swelling in the feet or around the eyes, or urine that is often foamy?"), guide: "kidneys" },
-    { id: "joint", side: "r", y: 268, at: [220, 314], name: t("المفاصل", "Joints"), text: t("قد تتأثر مفاصل متعددة، وقد يكون التيبس أوضح عند الاستيقاظ. ولألم المفاصل أسباب كثيرة.", "Several joints may be affected, and stiffness may be clearer on waking. Joint pain has many causes."), note: t("تُكتب الجملة من الصورة، ويمكنك تعديلها. أضف مثلًا: كم يستمر التيبس صباحًا؟", "The picture writes this for you, and you can change it. You could add how long morning stiffness lasts."), soon: t("ألم شديد مفاجئ في مفصل، مع تورم أو سخونة فوقه أو حرارة في الجسم: اطلب رعاية طبية عاجلة، ولا تنتظر موعدك.", "Sudden, severe pain in a joint, with swelling, heat over it or a fever: get urgent medical care. Do not wait for your appointment."), guide: "symptoms" }
+    { id: "joint", side: "r", y: 268, at: [220, 314], name: t("المفاصل", "Joints"), text: t("قد تتأثر مفاصل متعددة، وقد يكون التيبس أوضح عند الاستيقاظ. ولألم المفاصل أسباب كثيرة.", "Several joints may be affected, and stiffness may be clearer on waking. Joint pain has many causes."), note: t("تُكتب الجملة من الصورة، ويمكنك تعديلها. أضف مثلًا: ما الذي يخفّفه أو يزيده؟", "The picture writes this for you, and you can change it. You could add what makes it better or worse."), soon: t("ألم شديد مفاجئ في مفصل، مع تورم أو سخونة فوقه أو حرارة في الجسم: اطلب رعاية طبية عاجلة، ولا تنتظر موعدك.", "Sudden, severe pain in a joint, with swelling, heat over it or a fever: get urgent medical care. Do not wait for your appointment."), guide: "symptoms" }
   ];
   const since = window.na7nJoints.TIMES;
   const stage = document.querySelector(".nx-body-stage"), pic = stage.querySelector(".nx-body-pic"), svg = pic.querySelector("svg"), people = pic.querySelector(".nx-people"), panel = document.querySelector(".nx-panel"), lines = svg.querySelector("[data-lines]");
@@ -39,10 +39,10 @@
   // the same joints while the arms are down (the first picture)
   const REST = { shoulder: [150, 138], elbow: [131, 190], wrist: [121, 236], hip: [172, 246], knee: [171, 314], ankle: [172, 398], foot: [150, 421], hand: [121, 254] };
   const old = store.get().notes.find((n) => n.id === "joint");
-  let marks = { ...(old?.marks || {}) }, active = [], saved = !!old, own = old?.seen || "", when = old?.since || "", written = "", undo = null, ui = null;
+  let marks = { ...(old?.marks || {}) }, active = [], saved = !!old, own = old?.seen || "", when = old?.since || "", morning = old?.morning ?? null, written = "", undo = null, ui = null;
   // each joint carries its own time. A time chosen before any joint belongs to the first joints
   const settle = () => { if (when && Object.keys(marks).length) { marks = J.timed(marks, when); when = ""; } };
-  const auto = () => J.sentence(marks), without = () => Object.keys(marks).filter((id) => J.timeOf(marks[id]) < 0);
+  const auto = () => J.sentence(marks, morning), without = () => Object.keys(marks).filter((id) => J.timeOf(marks[id]) < 0);
   settle();
   const mode = () => /^#hand-[rl]$/.test(location.hash) ? location.hash.slice(1) : location.hash === "#joints" ? "joints" : "map";
   const hash = (m) => m === "map" ? location.pathname + location.search : "#" + m;
@@ -59,7 +59,9 @@
   const time = el("div", "nx-palette-time"), timeName = el("p", "", t("متى بدأ؟", "When did it start?")); timeName.id = "nx-time-q"; time.setAttribute("role", "group"); time.setAttribute("aria-labelledby", timeName.id);
   const setTime = (ids, i) => { const off = ids.every((id) => J.timeOf(marks[id]) === i); ids.forEach((id) => { marks[id] = J.feelOf(marks[id]) + (off ? "" : i); }); changed(); };
   since.forEach((w, i) => time.append(press("", w, () => setTime(active, i))));
-  palette.append(question, feel, timeName, time);
+  // on a phone the panel is below the picture, so a stiff joint shows the way to the morning slider
+  const toDawn = press("nx-palette-dawn", t("كم يستمر صباحًا؟", "How long in the morning?"), () => { const r = ui.dawn.querySelector("input"); r.focus({ preventScroll: true }); ui.dawn.scrollIntoView({ block: "center", behavior: calm() }); });
+  palette.append(question, feel, timeName, time, toDawn);
   const put = (node, x, y, top = 0) => { node.style.left = (x / 390 * 100) + "%"; node.style.top = ((y - top) / 446 * 100) + "%"; return node; };
   const words = (f) => (J.feelOf(f) ? J.FEEL.filter(([k]) => f.includes(k)).map(([, w]) => w).join(t("، ", ", ")) : t("بلا وصف بعد", "not described yet")) + (J.timeOf(f) < 0 ? "" : J.AFTER[J.timeOf(f)]);
   const paint = (b, name, f, on) => { b.replaceChildren(J.icon(f)); b.classList.toggle("is-marked", f !== undefined); b.classList.toggle("is-active", on); b.setAttribute("aria-pressed", String(f !== undefined)); b.setAttribute("aria-label", name + (f === undefined ? "" : t("، ", ", ") + words(f))); };
@@ -94,6 +96,7 @@
       : (n < 3 ? active.map(short).join(t(" و", " and ")) : n > 10 ? t(n + " مفصلًا", n + " joints") : t(n + " مفاصل", n + " joints")) + t(": بماذا تشعر؟", ": what do you feel?");
     [...feel.children].forEach((b) => { b.disabled = !n; b.setAttribute("aria-pressed", String(!!f && f.includes(b.dataset.feel))); });
     time.hidden = timeName.hidden = !f; // the time comes after the feeling
+    toDawn.hidden = !f || !f.includes("s");
     if (f) [...time.children].forEach((b, i) => b.setAttribute("aria-pressed", String(active.every((id) => J.timeOf(marks[id]) === i))));
   };
   const changed = () => { undo = null; refresh(); };
@@ -123,7 +126,7 @@
   const save = () => {
     const d = store.get(), at = d.notes.findIndex((n) => n.id === "joint"), empty = !Object.keys(marks).length && !own.trim();
     if (empty) { d.notes = d.notes.filter((n) => n.id !== "joint"); saved = false; }
-    else { const n = { id: "joint", place: spots.find((s) => s.id === "joint").name, seen: own.trim(), since: when, marks }; if (at < 0) d.notes.push(n); else d.notes[at] = n; }
+    else { const n = { id: "joint", place: spots.find((s) => s.id === "joint").name, seen: own.trim(), since: when, marks, ...(morning !== null && J.stiff(marks) ? { morning } : {}) }; if (at < 0) d.notes.push(n); else d.notes[at] = n; }
     return store.set(d);
   };
   const refresh = (force) => {
@@ -131,6 +134,30 @@
     write(force);
     if (saved && !save()) { saved = false; ui.fail(); }
     ui.state();
+  };
+  // the morning slider: the sun climbs from waking, step by step. It starts empty, so no answer is suggested, and it gives no meaning to the length
+  const LAST = J.MORNING.length - 1;
+  const dawnPart = () => {
+    const box = el("div", "nx-dawn"), q = el("b", "", t("كم يستمر التيبس صباحًا؟", "How long does the stiffness last in the morning?")), help = el("p", "", t("في صباح معتاد، من وقت استيقاظك إلى أن يخفّ أكثر ما يخفّ.", "On a usual morning, from waking until it is as good as it gets."));
+    q.id = "nx-dawn-q"; help.id = "nx-dawn-help"; box.setAttribute("role", "group"); box.setAttribute("aria-labelledby", q.id); box.setAttribute("aria-live", "off");
+    const sky = el("div", "nx-dawn-sky"), sun = el("span", "nx-dawn-sun"), range = el("input"), hill = J.draw("svg", { viewBox: "0 0 300 60", preserveAspectRatio: "none", "aria-hidden": "true" }, J.draw("path", { d: "M0 34C60 14 120 20 170 30C220 40 262 34 300 20V60H0Z", fill: "#8d63c8" }), J.draw("path", { d: "M0 48C70 34 130 46 190 46C240 46 270 40 300 44V60H0Z", fill: "#4a2f73" }));
+    const at = (node, i) => { node.style.setProperty("--at", i / LAST); node.style.setProperty("--up", Math.sin(i / LAST * Math.PI / 2)); };
+    const dots = J.MORNING.map((_, i) => { const d = el("i"); at(d, i); return d; });
+    range.type = "range"; range.min = 0; range.max = LAST; range.step = 1; range.setAttribute("aria-labelledby", q.id); range.setAttribute("aria-describedby", help.id);
+    sky.append(...dots, sun, hill, range);
+    const scale = el("div", "nx-dawn-scale"); scale.setAttribute("aria-hidden", "true"); scale.append(el("span", "", t("الاستيقاظ", "Waking")), el("span", "", t("ساعة", "1 hour")), el("span", "", t("أكثر من 4 ساعات", "Over 4 hours")));
+    const out = el("output"), row = el("div", "nx-dawn-row"), pick = (i, loud) => { out.setAttribute("aria-live", loud ? "polite" : "off"); morning = Math.min(LAST, Math.max(0, i)); changed(); };
+    const step = (label, sign, n) => { const b = press("", sign, () => pick(morning === null ? (n < 0 ? 0 : 1) : morning + n, true)); b.setAttribute("aria-label", label); return b; };
+    const less = step(t("أقل", "Less"), "−", -1), more = step(t("أكثر", "More"), "+", 1), off = press("nx-joint-clear", t("امسح المدة", "Clear the length"), () => { morning = null; changed(); range.focus({ preventScroll: true }); });
+    // a touch on the place where the sun already stands is a choice too
+    range.addEventListener("input", () => pick(+range.value)); ["click", "pointerup"].forEach((k) => range.addEventListener(k, () => { if (morning === null) pick(+range.value); }));
+    range.addEventListener("keydown", (e) => { if (morning === null && ["Enter", " ", "Home"].includes(e.key)) { e.preventDefault(); pick(0); } });
+    row.append(less, out, more); box.append(q, help, sky, scale, row, off);
+    return { box, state: () => {
+      const none = morning === null; box.hidden = !J.stiff(marks); box.classList.toggle("is-empty", none); range.value = morning ?? 0; at(sky, morning ?? 0);
+      out.textContent = none ? t("حرّك الشمس", "Move the sun") : J.MORNING[morning]; range.setAttribute("aria-valuetext", none ? t("لم تُحدَّد بعد", "Not chosen yet") : J.MORNING[morning]);
+      dots.forEach((d, i) => d.classList.toggle("is-past", !none && i <= morning)); less.disabled = morning === 0; more.disabled = morning === LAST; off.hidden = none;
+    } };
   };
   const jointPanel = (s) => {
     const guide = el("a", "nx-btn is-soft", t("اقرأ الدليل", "Read the guide")); guide.href = s.guide + suffix;
@@ -148,12 +175,14 @@
       saved = save(); if (!saved) { ui.fail(); return; } ui.state(); open.focus({ preventScroll: true });
     });
     const clear = press("nx-joint-clear", "", () => {
-      if (undo) { ({ marks, own, when } = undo); undo = null; active = []; field.value = own; written = auto(); refresh(); return; }
-      const before = { marks, own, when }; marks = {}; active = []; when = ""; refresh(); undo = before; ui.state();
+      if (undo) { ({ marks, own, when, morning } = undo); undo = null; active = []; field.value = own; written = auto(); refresh(); return; }
+      const before = { marks, own, when, morning }; marks = {}; active = []; when = ""; morning = null; refresh(); undo = before; ui.state();
     });
+    const dawn = dawnPart();
     ui = {
-      field, stale, say: (m) => { status.hidden = false; status.textContent = m; }, fail: () => ui.say(t("لم تُحفظ الملاحظة. يمنع هذا المتصفح الحفظ.", "The note was not saved. This browser blocks saving.")),
+      field, stale, dawn: dawn.box, say: (m) => { status.hidden = false; status.textContent = m; }, fail: () => ui.say(t("لم تُحفظ الملاحظة. يمنع هذا المتصفح الحفظ.", "The note was not saved. This browser blocks saving.")),
       state: () => {
+        dawn.state();
         const all = Object.values(marks).map(J.timeOf), none = without().length, times = new Set(all);
         began2.hidden = !none && times.size > 1; began.textContent = t("متى بدأ؟", "When did it start?") + (all.length < 2 ? "" : none && times.size > 1 ? t(" (المفاصل التي بلا مدة)", " (the joints without a time)") : t(" (كل المفاصل)", " (all the joints)"));
         [...chips.children].forEach((c, i) => c.setAttribute("aria-pressed", String(all.length ? times.size === 1 && times.has(i) : c.textContent === when)));
@@ -165,7 +194,7 @@
     };
     field.addEventListener("input", () => { own = field.value; fit(field); ui.stale.hidden = true; if (saved) { if (!save()) ui.fail(); else ui.state(); } });
     actions.append(add, open, guide);
-    panel.replaceChildren(el("h2", "", s.name), ask, began2, actions, status, clear, el("p", "", s.text), el("p", "nx-care", s.soon), el("p", "nx-quiet", t("هذا ليس تشخيصًا. قد تكون للعَرَض أسباب أخرى.", "This is not a diagnosis. A symptom can have other causes.")));
+    panel.replaceChildren(el("h2", "", s.name), dawn.box, ask, began2, actions, status, clear, el("p", "", s.text), el("p", "nx-care", s.soon), el("p", "nx-quiet", t("هذا ليس تشخيصًا. قد تكون للعَرَض أسباب أخرى.", "This is not a diagnosis. A symptom can have other causes.")));
     written = own.includes(auto()) ? auto() : ""; ui.state(); fit(field);
   };
   const show = (moved) => {

@@ -59,6 +59,14 @@ The home page has a new design with a search box that understands everyday words
 - The note goes to the visit card only when the reader asks. After that, the card follows each change. The card shows a plain body, and each hand that has a sign.
 - The line about a sudden, severe, swollen or hot joint follows the NHS page on septic arthritis (reviewed there on 3 September 2026). It waits for clinician review like the rest of the page.
 
+## Morning slider
+
+- It appears only when a joint is marked as stiff. The sun climbs in 11 steps, from "no morning stiffness" to "more than 4 hours". One hour is in the middle.
+- The question asks for a usual morning, from waking to the best improvement. In a 1994 study of 49 people with rheumatoid arthritis, this was the best of the ways compared to estimate the average length. The length changed a lot from day to day. (Hazes and others, https://doi.org/10.1093/rheumatology/33.6.562, abstract read on PubMed.) This was not a lupus study.
+- It starts empty, so no answer is suggested. It gives no colour, score or meaning to the length. Do not add one without the reviewing doctors.
+- The reader can drag the sun, touch the sky, use the two buttons, or use the keyboard. The buttons matter because stiff fingers find dragging hard.
+- The step number is kept in the joint note as `morning` (0 to 10), and the sentence is part of the joint sentence.
+
 ## Privacy
 
 - Nothing written on `my-body`, `my-visit`, `today`, or in the home search is sent to a server.

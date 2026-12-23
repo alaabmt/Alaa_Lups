@@ -10,12 +10,14 @@ window.na7nNotes = (() => {
   // joints chosen on the body picture: known places only, each with p (pain), w (swelling), s (stiffness) and the number of its time
   const JOINT = /^(?:(?:shoulder|elbow|wrist|hip|knee|ankle|foot)|f1-[12]|f[2-5]-[123])-[rl]$/;
   const joints = (v) => v && typeof v === "object" ? Object.fromEntries(Object.entries(v).filter(([k, f]) => JOINT.test(k) && /^p?w?s?[0-3]?$/.test(f))) : {};
+  // morning stiffness: the number of a step on the slider, kept only when the reader chose one
+  const morning = (v) => Number.isInteger(v) && v >= 0 && v <= 10 ? { morning: v } : {};
   const list = (v, map) => Array.isArray(v) ? v.slice(0, 30).map(map) : [];
   const get = () => {
     const d = read(sessionStorage) || (kept() ? read(localStorage) : null) || {};
     return {
       change: { what: text(d.change?.what), since: text(d.change?.since), effect: text(d.change?.effect, 900) },
-      notes: list(d.notes, (n) => ({ id: text(n?.id), place: text(n?.place), seen: text(n?.seen, 2400), since: text(n?.since), marks: joints(n?.marks) })),
+      notes: list(d.notes, (n) => ({ id: text(n?.id), place: text(n?.place), seen: text(n?.seen, 2400), since: text(n?.since), marks: joints(n?.marks), ...morning(n?.morning) })),
       medicines: list(d.medicines, (m) => ({ name: text(m?.name), how: text(m?.how) })),
       questions: list(d.questions, (q) => text(q))
     };

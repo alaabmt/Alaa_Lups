@@ -74,7 +74,7 @@
   const exampleMarks = { "wrist-r": "p1", "knee-l": "pw1", "f2-1-r": "ps1", "f2-2-r": "ps1", "f3-1-r": "ps1", "f3-2-r": "ps1" };
   const example = {
     change: { what: t("إرهاق أكثر من السابق", "More tired than before"), since: t("منذ أسابيع", "For weeks"), effect: t("أستيقظ من الألم. يصعب عليّ صعود الدرج. أوقفت المشي المسائي.", "Pain wakes me up. Climbing stairs is hard for me. I stopped my evening walk.") },
-    notes: [{ id: "joint", place: t("المفاصل", "Joints"), seen: joints.sentence(exampleMarks) + t(" يستمر التيبس صباحًا نحو ساعة.", " The stiffness lasts about an hour in the morning."), since: "", marks: exampleMarks }],
+    notes: [{ id: "joint", place: t("المفاصل", "Joints"), seen: joints.sentence(exampleMarks, 5), since: "", marks: exampleMarks, morning: 5 }],
     medicines: [{ name: t("هيدروكسي كلوروكوين", "Hydroxychloroquine"), how: t("كما على العلبة", "As on the label") }, { name: t("فيتامين د", "Vitamin D"), how: t("كما على العلبة", "As on the label") }],
     questions: [ideas[0], ideas[1], ideas[3]]
   };
@@ -82,10 +82,10 @@
      English card it stays as written, in a frame, because a wrong translation could mislead the doctor. */
   const english = (s) => joined(said(s, "", true));
   const jointWords = (n) => {
-    const marks = joints.arabic.timed(joints.english.timed(n.marks, n.since), n.since), from = [joints.arabic, joints.english].find((j) => n.seen.includes(j.sentence(marks)));
+    const marks = joints.arabic.timed(joints.english.timed(n.marks, n.since), n.since), from = [joints.arabic, joints.english].find((j) => n.seen.includes(j.sentence(marks, n.morning)));
     if (!from && !words.isArabic(n.seen)) return english(n.seen);
-    const rest = from ? n.seen.replace(from.sentence(marks), "").trim() : n.seen.trim();
-    return [joints.english.sentence(marks), ...(rest ? [" ", ...english(rest)] : [])];
+    const rest = from ? n.seen.replace(from.sentence(marks, n.morning), "").trim() : n.seen.trim();
+    return [joints.english.sentence(marks, n.morning), ...(rest ? [" ", ...english(rest)] : [])];
   };
   const noteRow = (n, inEnglish) => {
     const place = !inEnglish ? [n.place] : words.PLACES[n.id] ? [words.PLACES[n.id]] : english(n.place), text = inEnglish && marked(n) ? jointWords(n) : joined(said(n.seen, n.since, inEnglish));
