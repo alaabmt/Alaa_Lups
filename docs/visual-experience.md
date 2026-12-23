@@ -13,7 +13,7 @@ This note explains the visual layer added to the site: what it does, where it li
 | `uae-life` | Sun, heat and Ramadan questions in the UAE |
 | `family` | Ready words to explain lupus to five kinds of people |
 
-The home page has a new design with a search box that understands everyday words. All its older links (`#needs`, `#topics`, `#safety`, `#self-management` and others) still work.
+The home page has a new design with a search box that understands everyday words. On 23 December 2026 it was made shorter at the owner's request: the list of eight questions, two tool cards, the community box and the patient questions box were removed (all pages stay in the "More" menu). The text "How do I use NA7N between appointments?" is now on the patient tools page, and "NA7N means We" is on the About page. Old links to `#self-management` and `#daily-life` go to the patient tools page; `#needs` and `#safety` still work.
 
 ## Shared files
 
