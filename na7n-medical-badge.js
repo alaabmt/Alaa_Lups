@@ -23,21 +23,23 @@
   const r=await fetch(dbUrl,{method:"POST",headers:{"Content-Type":"application/json","apikey":key},body:JSON.stringify({p_page_path:file,p_sha256:hash}),cache:"no-store"});
   if(!r.ok)throw Error("Review status unavailable");
   const data=await r.json();
-  const physicians=Array.isArray(data?.physicians)?data.physicians:[];
+  // Two DIFFERENT physicians are needed before the page is called reviewed; a repeated name counts once.
+  const seen=new Set(),physicians=(Array.isArray(data?.physicians)?data.physicians:[]).filter(p=>{const id=p?.name_ar+"|"+p?.name_en;return p&&!seen.has(id)&&seen.add(id);});
+  const reviewed=physicians.length>=2;
   box.dataset.reviewCount=String(physicians.length);
-  if(physicians.length>=1){
+  if(reviewed){
    box.dataset.verified="true";
    box.dataset.approved=String(data?.approved===true);
    heading.textContent=L("✓ تمت مراجعة الصفحة طبيًا","✓ Physician-reviewed content");
-   message.textContent=physicians.length===1
-    ? L("راجع هذه النسخة طبيب واحد على الأقل:","This version was reviewed by at least one physician:")
-    : L("راجع هذه النسخة هؤلاء الأطباء:","This version was reviewed by these physicians:");
+   message.textContent=L("راجع هذه النسخة هؤلاء الأطباء:","This version was reviewed by these physicians:");
   }else{
    heading.textContent=L("مراجعة طبية قيد الاستكمال","Physician review in progress");
-   message.textContent=L("لم يراجع أي طبيب هذه النسخة بعد.","No physician has reviewed this version yet.");
+   message.textContent=physicians.length===1
+    ? L("راجع طبيب واحد هذه النسخة، وما زالت تحتاج إلى مراجعة طبيب ثانٍ.","One physician has reviewed this version. A second physician still needs to review it.")
+    : L("لم يراجع أي طبيب هذه النسخة بعد.","No physician has reviewed this version yet.");
   }
   const list=document.createElement("div");list.className="na7n-medical-physicians";
-  for(const p of physicians){
+  if(reviewed)for(const p of physicians){
    const item=document.createElement("div");item.className="na7n-medical-physician";
    if(typeof p.photo_path==="string" && /^\/assets\/reviewers\/[\w/-]+\.(png|jpg|jpeg|webp)$/.test(p.photo_path)){
     const img=document.createElement("img");img.src=p.photo_path;img.alt=L("صورة الطبيب المراجع","Reviewing physician photo");img.loading="lazy";item.append(img);
@@ -47,15 +49,15 @@
    date.textContent=L("المراجعة: ","Reviewed: ")+(p.reviewed_at?new Date(p.reviewed_at).toLocaleDateString(en?"en-US":"ar-AE"):"");
    txt.append(name,specialty,date);item.append(txt);list.append(item);
   }
-  if(physicians.length)box.append(list);
+  if(reviewed)box.append(list);
   // Keep the older editorial disclosure consistent with a verified, current-version approval.
-  if(physicians.length){
+  if(reviewed){
    const phrases=["بانتظار اعتماد طبيب مراجع","Pending documented clinician review","Pending clinician review"];
    document.querySelectorAll("main p").forEach(p=>{
     const walker=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);
     let node;while((node=walker.nextNode())){
      if(phrases.some(x=>node.nodeValue.includes(x))){
-      for(const phrase of phrases)node.nodeValue=node.nodeValue.replace(phrase,L("تمت مراجعة هذه النسخة من طبيب واحد على الأقل.","Reviewed by at least one physician for this version."));
+      for(const phrase of phrases)node.nodeValue=node.nodeValue.replace(phrase,L("تمت مراجعة هذه النسخة من طبيبين مختلفين على الأقل.","Reviewed by at least two different physicians for this version."));
      }
     }
    });
