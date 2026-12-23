@@ -30,11 +30,11 @@
    box.dataset.approved=String(data?.approved===true);
    heading.textContent=L("✓ تمت مراجعة الصفحة طبيًا","✓ Physician-reviewed content");
    message.textContent=physicians.length===1
-    ? L("راجع هذه النسخة طبيب مؤهل واحد على الأقل:","This version was reviewed by at least one qualified physician:")
-    : L("راجع هذه النسخة أطباء مؤهلون:","This version was reviewed by qualified physicians:");
+    ? L("راجع هذه النسخة طبيب واحد على الأقل:","This version was reviewed by at least one physician:")
+    : L("راجع هذه النسخة هؤلاء الأطباء:","This version was reviewed by these physicians:");
   }else{
    heading.textContent=L("مراجعة طبية قيد الاستكمال","Physician review in progress");
-   message.textContent=L("لم يراجع طبيب مؤهل هذه النسخة بعد.","No qualified physician has reviewed this version yet.");
+   message.textContent=L("لم يراجع أي طبيب هذه النسخة بعد.","No physician has reviewed this version yet.");
   }
   const list=document.createElement("div");list.className="na7n-medical-physicians";
   for(const p of physicians){
@@ -55,7 +55,7 @@
     const walker=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);
     let node;while((node=walker.nextNode())){
      if(phrases.some(x=>node.nodeValue.includes(x))){
-      for(const phrase of phrases)node.nodeValue=node.nodeValue.replace(phrase,L("تمت مراجعة هذه النسخة من طبيب مؤهل واحد على الأقل.","Reviewed by at least one qualified physician for this version."));
+      for(const phrase of phrases)node.nodeValue=node.nodeValue.replace(phrase,L("تمت مراجعة هذه النسخة من طبيب واحد على الأقل.","Reviewed by at least one physician for this version."));
      }
     }
    });
