@@ -33,6 +33,14 @@ The home page has a new design with a search box that understands everyday words
 - Four of them show a line at once: sadness or worry (support line 800 4673 and 999, as on `family`), a medicine that was stopped, a side effect, and kidney signs (as in our treatment, FAQ and kidney guides).
 - To add one, write it in both languages in `na7n-card-words.js`, without a full stop inside. When a field can hold more text, raise the limit in `na7n-notes.js` too, and change its version on every page that loads it. If not, another page cuts the text.
 
+## When did it start?
+
+- Each sign has its own time. With one sign there is one row. With more, each sign has a row with its name, and the reader's own words have a row too.
+- The time of a ready sentence is kept inside the text ("A new or worse rash, since today."). The time of a joint is the number at the end of its mark (`pw3`: pain and swelling, for months). The time of the reader's own words is kept in `since`.
+- When all the joints started together, the time is said once at the end. If not, it is said with each joint. A joint without a time stays without one: nothing is guessed.
+- "No important change" has no time. The other sentences (a photo, rest helps, the effect on the day) have none of their own.
+- Cards saved before this change keep their one time for every sign.
+
 ## Visit card in English
 
 - The Arabic visit card has a second button, "اعرضها بالإنجليزية لطبيبي", and the open card has an Arabic/English switch.

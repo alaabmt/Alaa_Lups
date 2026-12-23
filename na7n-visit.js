@@ -6,19 +6,24 @@
   const button = (className, text, onClick) => { const b = el("button", className, text); b.type = "button"; b.addEventListener("click", onClick); return b; };
   const cross = () => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), p = document.createElementNS("http://www.w3.org/2000/svg", "path"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); s.classList.add("nx-i"); p.setAttribute("d", "M6 6l12 12M18 6L6 18"); s.append(p); return s; };
   const remove = (label, onClick) => { const b = button("", "", onClick); b.setAttribute("aria-label", label); b.title = label; b.append(cross()); return b; };
-  const words = window.na7nCardWords, times = words.TIMES.map((w) => t(...w)), ideas = words.QUESTIONS.slice(0, 4).map((w) => t(...w));
+  const words = window.na7nCardWords, ideas = words.QUESTIONS.slice(0, 4).map((w) => t(...w));
   let data = store.get();
   const joints = window.na7nJoints, marked = (n) => n.marks && Object.keys(n.marks).length > 0;
-  // the time is written once, even when the sentence already says it
-  const when = (n) => n.since && !n.seen.toLowerCase().includes(n.since.toLowerCase()) ? n.since : "";
-  const what = $("#nx-what"), effect = $("#nx-effect"), chips = $("[data-since]"), notes = $("[data-notes]"), meds = $("[data-meds]"), asks = $("[data-asks]"), own = $("[data-own]"), status = $("[data-status]"), keepBox = $("#nx-keep");
+  const what = $("#nx-what"), effect = $("#nx-effect"), since = $("[data-since]"), notes = $("[data-notes]"), meds = $("[data-meds]"), asks = $("[data-asks]"), own = $("[data-own]"), status = $("[data-status]"), keepBox = $("#nx-keep");
   const say = (m) => { status.textContent = m; };
   const save = () => { if (!store.set(data)) say(t("لا يستطيع هذا المتصفح حفظ البطاقة. اعرضها أو انسخها قبل إغلاق الصفحة.", "This browser cannot save the card. Show it or copy it before you close the page.")); };
 
+  // what the reader wrote, sign by sign. The time of their own words stands beside those words, and is written only once
+  const said = (text, time, inEnglish) => {
+    const parts = words.parts(text), last = parts.filter((p) => !p.say).pop() || parts[parts.length - 1], late = time && !(last && last.text.toLowerCase().includes(time.toLowerCase()));
+    if (!parts.length) return late ? [["(", ...(inEnglish ? english(time) : [time]), ")"]] : [];
+    return parts.map((p) => [...(!inEnglish ? [p.text] : p.say ? [p.english] : [words.isArabic(p.text) ? { own: p.text } : p.text]), ...(late && p === last ? [" (", ...(inEnglish ? english(time) : [time]), ")"] : [])]);
+  };
+  const joined = (lists) => lists.flatMap((l, i) => i ? [" ", ...l] : l), flat = (lists) => joined(lists).join("");
   const drawNotes = () => {
     notes.replaceChildren(...data.notes.map((n) => {
       const li = el("li", "nx-item"), body = el("div");
-      body.append(el("strong", "", n.place), document.createTextNode([n.seen, when(n)].filter(Boolean).join(en ? ". " : "، ")));
+      body.append(el("strong", "", n.place), document.createTextNode(flat(said(n.seen, n.since, false))));
       if (marked(n)) { const edit = el("a", "nx-item-edit", t("عدّل على الصورة", "Change on the picture")); edit.href = "my-body" + (en ? "-en" : "") + ".html#joints"; body.append(joints.picture(n.marks), edit); }
       li.append(body, remove(t("احذف ملاحظة: ", "Delete note: ") + n.place, () => { data.notes = data.notes.filter((x) => x.id !== n.id); save(); drawNotes(); }));
       return li;
@@ -52,14 +57,13 @@
   const fit = (f) => { f.style.height = "auto"; f.style.height = f.scrollHeight + 4 + "px"; };
   new MutationObserver(() => [what, effect].forEach(fit)).observe(document.documentElement, { attributes: true, attributeFilter: ["data-nx-size"] }); // larger text needs a taller field
   what.after(words.ready(what, words.CHANGES, t("جمل جاهزة: ما الذي تغيّر؟", "Ready sentences: what changed?")));
+  words.when(since, what, words.CHANGES, () => data.change.since, (v) => { data.change.since = v; save(); });
   effect.after(words.groups(effect, words.DAY, t("جمل جاهزة: كيف أثّر في يومك؟", "Ready sentences: how did it affect your day?")));
   const drawAll = () => {
     what.value = data.change.what; effect.value = data.change.effect;
     [what, effect].forEach((f) => { f.dispatchEvent(new Event("na7n-paint")); fit(f); });
-    [...chips.children].forEach((c) => c.setAttribute("aria-pressed", String(c.textContent === data.change.since)));
     drawNotes(); drawMeds(); drawAsks(); keepBox.checked = store.kept();
   };
-  chips.append(...times.map((w) => button("", w, () => { data.change.since = data.change.since === w ? "" : w; save(); [...chips.children].forEach((c) => c.setAttribute("aria-pressed", String(c.textContent === data.change.since))); })));
   what.addEventListener("input", () => { data.change.what = what.value; fit(what); save(); });
   effect.addEventListener("input", () => { data.change.effect = effect.value; fit(effect); save(); });
   $("[data-add-med]").addEventListener("click", () => { data.medicines.push({ name: "", how: "" }); save(); drawMeds(true); });
@@ -67,34 +71,25 @@
   own.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); addOwn(); } });
 
   /* ---------- the card the doctor reads ---------- */
-  const exampleMarks = { "wrist-r": "p", "knee-l": "pw", "f2-1-r": "ps", "f2-2-r": "ps", "f3-1-r": "ps", "f3-2-r": "ps" };
+  const exampleMarks = { "wrist-r": "p1", "knee-l": "pw1", "f2-1-r": "ps1", "f2-2-r": "ps1", "f3-1-r": "ps1", "f3-2-r": "ps1" };
   const example = {
     change: { what: t("إرهاق أكثر من السابق", "More tired than before"), since: t("منذ أسابيع", "For weeks"), effect: t("أستيقظ من الألم. يصعب عليّ صعود الدرج. أوقفت المشي المسائي.", "Pain wakes me up. Climbing stairs is hard for me. I stopped my evening walk.") },
-    notes: [{ id: "joint", place: t("المفاصل", "Joints"), seen: joints.sentence(exampleMarks) + t(" بدأ هذا الأسبوع. يستمر التيبس صباحًا نحو ساعة.", " It started this week. The stiffness lasts about an hour in the morning."), since: t("هذا الأسبوع", "This week"), marks: exampleMarks }],
+    notes: [{ id: "joint", place: t("المفاصل", "Joints"), seen: joints.sentence(exampleMarks) + t(" يستمر التيبس صباحًا نحو ساعة.", " The stiffness lasts about an hour in the morning."), since: "", marks: exampleMarks }],
     medicines: [{ name: t("هيدروكسي كلوروكوين", "Hydroxychloroquine"), how: t("كما على العلبة", "As on the label") }, { name: t("فيتامين د", "Vitamin D"), how: t("كما على العلبة", "As on the label") }],
     questions: [ideas[0], ideas[1], ideas[3]]
   };
   /* The card is made of rows; a row is a list of pieces. { own } is what the reader wrote in Arabic: in the
      English card it stays as written, in a frame, because a wrong translation could mislead the doctor. */
-  const time = (s) => words.TIMES.findIndex((w) => w.includes(s));
-  const english = (s) => {
-    const out = []; let own = "";
-    const put = (x) => { if (out.length) out.push(" "); out.push(x); };
-    const flush = () => { const x = own.trim(); if (x) put(words.isArabic(x) ? { own: x } : x); own = ""; };
-    words.sentences(s).forEach((x) => { const fixed = words.phrase(words.bare(x)); if (!fixed) { own += x; return; } flush(); put(fixed + (/\.\s*$/.test(x) ? "." : "")); });
-    flush(); return out;
-  };
+  const english = (s) => joined(said(s, "", true));
   const jointWords = (n) => {
-    const from = [joints.arabic, joints.english].find((j) => n.seen.includes(j.sentence(n.marks))), i = time(n.since);
+    const marks = joints.arabic.timed(joints.english.timed(n.marks, n.since), n.since), from = [joints.arabic, joints.english].find((j) => n.seen.includes(j.sentence(marks)));
     if (!from && !words.isArabic(n.seen)) return english(n.seen);
-    const rest = from ? n.seen.replace(from.sentence(n.marks), "").replace(i < 0 ? "" : from.STARTED[i], "").trim() : n.seen.trim();
-    return [joints.english.sentence(n.marks) + (i < 0 ? "" : " " + joints.english.STARTED[i]), ...(rest ? [" ", ...english(rest)] : [])];
+    const rest = from ? n.seen.replace(from.sentence(marks), "").trim() : n.seen.trim();
+    return [joints.english.sentence(marks), ...(rest ? [" ", ...english(rest)] : [])];
   };
   const noteRow = (n, inEnglish) => {
-    if (!inEnglish) return [n.place + (n.seen ? ": " + n.seen : "") + (when(n) ? " (" + when(n) + ")" : "")];
-    const place = words.PLACES[n.id] ? [words.PLACES[n.id]] : english(n.place);
-    if (marked(n)) return [...place, ": ", ...jointWords(n)];
-    return [...place, ...(n.seen ? [": ", ...english(n.seen)] : []), ...(when(n) ? [" (", ...english(n.since), ")"] : [])];
+    const place = !inEnglish ? [n.place] : words.PLACES[n.id] ? [words.PLACES[n.id]] : english(n.place), text = inEnglish && marked(n) ? jointWords(n) : joined(said(n.seen, n.since, inEnglish));
+    return [...place, ...(text.length ? [n.seen || marked(n) ? ": " : " ", ...text] : [])];
   };
   const medicineRow = (m, inEnglish) => {
     const name = m.name.trim(), how = m.how.trim();
@@ -105,8 +100,9 @@
   const sections = (d, inEnglish = en) => {
     const pick = (ar, e) => inEnglish ? e : ar, own = (s) => inEnglish ? english(s) : [s];
     const out = [], change = [];
-    if (d.change.what) change.push(["strong", own(d.change.what)]);
-    if (d.change.since) change.push(["p", [pick("متى بدأ: ", "Started: "), ...own(d.change.since)]]);
+    const signs = words.parts(d.change.what).length;
+    said(d.change.what, signs > 1 ? d.change.since : "", inEnglish).forEach((s) => change.push(["strong", s]));
+    if (d.change.since && signs < 2) change.push(["p", [pick("متى بدأ: ", "Started: "), ...own(d.change.since)]]);
     if (d.change.effect) change.push(["p", [pick("أثره في يومي: ", "Effect on my day: "), ...own(d.change.effect)]]);
     if (change.length) out.push([pick("أهم تغيّر منذ الزيارة السابقة", "Main change since the last visit"), change]);
     if (d.notes.length) out.push([pick("ما لاحظته", "What I noticed"), [...d.notes.map((n) => ["li", noteRow(n, inEnglish)]), ...d.notes.filter(marked).map((n) => ["picture", (inEnglish ? joints.english : joints.arabic).picture(n.marks)])]]);

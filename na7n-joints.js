@@ -21,6 +21,9 @@ window.na7nJoints = (() => {
   const HAND_AT = [49, 250];
   const TIMES = [t("اليوم", "Today"), t("هذا الأسبوع", "This week"), t("منذ أسابيع", "For weeks"), t("منذ أشهر", "For months")];
   const STARTED = [t("بدأ اليوم.", "It started today."), t("بدأ هذا الأسبوع.", "It started this week."), t("بدأ منذ أسابيع.", "It has lasted for weeks."), t("بدأ منذ أشهر.", "It has lasted for months.")];
+  // the same time inside a sentence, when the signs did not start together
+  const AFTER = [t("، بدأ اليوم", ", since today"), t("، بدأ هذا الأسبوع", ", since this week"), t("، منذ أسابيع", ", for weeks"), t("، منذ أشهر", ", for months")];
+  const feelOf = (mark) => mark.replace(/\d/, ""), timeOf = (mark) => /\d$/.test(mark) ? Number(mark.slice(-1)) : -1;
   const FINGERS = [t("الإبهام", "thumb"), t("السبابة", "index finger"), t("الوسطى", "middle finger"), t("البنصر", "ring finger"), t("الخنصر", "little finger")];
   const PARTS = [t("القاعدة", "base"), t("المنتصف", "middle joint"), t("قرب الظفر", "near the nail")];
   // the right hand seen from its back: finger root, tip, then its joints from the base to the nail
@@ -44,6 +47,7 @@ window.na7nJoints = (() => {
     const g = draw("g", { transform: `scale(${scale})` });
     if (feel === undefined) { g.append(draw("circle", { r: 9.5, fill: "#fff", stroke: "#4a2f73", "stroke-width": 2.5 })); return g; }
     g.append(draw("circle", { r: 17, fill: "#fff", stroke: "#2f1b46", "stroke-width": 1.6 }));
+    feel = feelOf(feel);
     if (!feel) g.append(draw("circle", { r: 10, fill: "none", stroke: "#2f1b46", "stroke-width": 2.4, "stroke-dasharray": "4.5 3.35" }));
     if (feel.includes("w")) g.append(draw("circle", { r: 13.2, fill: "none", stroke: "#1f6fb2", "stroke-width": 4.6 }));
     if (feel.includes("p")) g.append(draw("circle", { r: 8.4, fill: "#e5531b" }));
@@ -63,16 +67,19 @@ window.na7nJoints = (() => {
     const each = FINGERS.map((name, i) => { const parts = all.filter((j) => j.finger === i); return !parts.length ? "" : name + " (" + (parts.length === HAND[i].at.length ? t("كل المفاصل", "all joints") : parts.map((j) => PARTS[j.part]).join(t("، ", ", "))) + ")"; }).filter(Boolean);
     return t("", "the fingers of the ") + whole + ": " + each.join(t("، ", ", "));
   };
+  // one time for all the signs is said once at the end; different times are said with each sign
   const sentence = (marks) => {
-    const groups = new Map();
+    const times = new Set(Object.values(marks).map(timeOf)), same = times.size === 1 ? [...times][0] : -1, groups = new Map();
     order.forEach((id) => { if (id in marks) groups.set(marks[id], [...(groups.get(marks[id]) || []), id]); });
-    return [...groups].flatMap(([feel, ids]) => {
+    const out = [...groups].flatMap(([mark, ids]) => {
       const places = Object.entries(BODY).flatMap(([key, v]) => { const r = ids.includes(key + "-r"), l = ids.includes(key + "-l"); return r && l ? [v[4]] : r || l ? [t("", "the ") + v[r ? 2 : 3]] : []; });
-      const out = places.length ? [feelings(feel) + t(" في ", " in ") + and(places) + "."] : [];
-      SIDES.forEach((side) => { if (hands[side].some((j) => ids.includes(j.id))) out.push(feelings(feel) + t(" في ", " in ") + fingersOf(side, ids) + "."); });
-      return out;
-    }).join(" ");
+      const end = (times.size > 1 && timeOf(mark) >= 0 ? AFTER[timeOf(mark)] : "") + ".", feel = feelings(feelOf(mark)) + t(" في ", " in ");
+      return [...(places.length ? [feel + and(places) + end] : []), ...SIDES.filter((side) => hands[side].some((j) => ids.includes(j.id))).map((side) => feel + fingersOf(side, ids) + end)];
+    });
+    return [...out, ...(same >= 0 ? [STARTED[same]] : [])].join(" ");
   };
+  // gives a time to the signs that have none
+  const timed = (marks, time) => { const i = TIMES.indexOf(time); return i < 0 ? marks : Object.fromEntries(Object.entries(marks).map(([id, m]) => [id, timeOf(m) < 0 ? m + i : m])); };
   const union = (marks, side) => { const l = hands[side].filter((j) => j.id in marks).map((j) => marks[j.id]); return l.length ? FEEL.map(([k]) => k).filter((k) => l.some((v) => v.includes(k))).join("") : undefined; };
 
   /* ---------- the pictures ---------- */
@@ -113,12 +120,12 @@ window.na7nJoints = (() => {
       hands[s].forEach((j) => art.append(place(j.x, j.y, marks[j.id], 1.5)));
       box.append(figure("is-hand", art, [handName(s) + t(" (من ظهرها)", " (back)")]));
     });
-    const used = Object.values(marks), key = document.createElement("p"); key.className = "nx-joint-key"; key.dir = en ? "ltr" : "rtl";
+    const used = Object.values(marks).map(feelOf), key = document.createElement("p"); key.className = "nx-joint-key"; key.dir = en ? "ltr" : "rtl";
     [...FEEL.filter(([k]) => used.some((v) => v.includes(k))), ...(used.includes("") ? [["", t("تغيّر", "A change")]] : [])].forEach(([k, w]) => { const s = document.createElement("span"); s.append(icon(k), w); key.append(s); });
     box.append(key);
     return box;
   };
-  return { FEEL, TIMES, STARTED, known, body, hands, HAND_AT, mirror, nameOf, handName, sentence, union, icon, handArt, picture, draw };
+  return { FEEL, TIMES, AFTER, feelOf, timeOf, timed, known, body, hands, HAND_AT, mirror, nameOf, handName, sentence, union, icon, handArt, picture, draw };
   };
   const arabic = speak(false), english = speak(true);
   return { ...(document.documentElement.lang === "en" ? english : arabic), arabic, english };

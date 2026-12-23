@@ -186,10 +186,11 @@ html:has(.nx-body-stage) .site-header{position:relative!important}
 .nx-joint.is-marked svg{animation:nx-pop .25s ease-out}
 @keyframes nx-pop{from{transform:scale(.5)}}
 .nx-joint.is-active svg{box-shadow:0 0 0 3px #ffd35c,0 0 0 5px var(--nx-night)}
-.nx-joint.is-hand{width:max(74px,19%);aspect-ratio:auto;gap:2px;justify-items:center;border-radius:18px}
+.nx-joint.is-hand{width:max(78px,21%);grid-template-columns:100%;transform:translate(-50%,-32px);aspect-ratio:auto;gap:2px;justify-items:center;border-radius:18px}
 .nx-joint.is-hand svg{width:auto;height:40px}
 .nx-joint.is-hand span,.nx-joint-side{padding:1px 9px;border-radius:12px;background:#fff;color:var(--nx-ink);font-size:14px;font-weight:600;line-height:1.6;white-space:nowrap}
-.nx-joint-side{position:absolute;transform:translate(-50%,-50%);background:var(--nx-night);color:#fff}
+.nx-joint.is-hand span{max-width:100%;padding-inline:5px;white-space:normal;text-align:center;box-sizing:border-box}
+.nx-joint-side{width:max-content;max-width:28%;white-space:normal;text-align:center;line-height:1.35;box-sizing:border-box;position:absolute;transform:translate(-50%,-50%);background:var(--nx-night);color:#fff}
 .nx-joint-back,.nx-joint-all{position:absolute;min-height:44px;padding:4px 16px;border:0;border-radius:22px;background:#fff;color:var(--nx-ink);font-size:16px;font-weight:600;cursor:pointer}
 .nx-joint-back{display:inline-flex;align-items:center;gap:6px;top:12px;right:12px;padding-inline-start:10px}.nx-joint-back .nx-i{width:22px;height:22px;flex:none}html[lang=en] .nx-joint-back{right:auto;left:12px}
 .nx-joint-all{transform:translate(-50%,-50%);background:var(--nx-plum);color:#fff;white-space:nowrap}
@@ -230,6 +231,14 @@ html:has(.nx-body-stage) .site-header{position:relative!important}
 .nx-card h2{margin:0 0 10px;font-size:20px;line-height:1.5}
 .nx-rows{display:grid;gap:10px;margin:0;padding:0;list-style:none}
 .nx-ready{display:grid;gap:10px}
+.nx-when,.nx-when-rows{display:grid;gap:8px}.nx-when[hidden]{display:none}
+.nx-when-name{margin-top:4px;font-size:16px;font-weight:500;line-height:1.5}
+.nx-when-rows.is-many .nx-chips,.nx-palette-time{display:flex;flex-wrap:wrap;gap:6px}
+.nx-when-rows.is-many .nx-chips button,.nx-palette-time button{flex:1 1 56px;min-width:min-content}
+.nx-when-rows.is-many .nx-chips button{justify-content:center;padding:4px 6px;border-radius:16px;font-size:15px;line-height:1.3;text-align:center}
+.nx-palette-time button{min-height:44px;padding:4px 6px;border:0;border-radius:14px;background:var(--nx-mist);color:var(--nx-ink);font-size:15px;font-weight:500;line-height:1.3;cursor:pointer}
+.nx-palette-time button[aria-pressed=true]{background:var(--nx-plum);color:#fff}
+.nx-palette-time[hidden],.nx-palette p[hidden]{display:none}
 .nx-ready [hidden]{display:none}
 .nx-ready:not(:has(>:not([hidden]))){display:none}
 .nx-ready-tabs button{background:#fff;box-shadow:inset 0 0 0 1.5px #b9a3d4}
