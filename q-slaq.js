@@ -16,7 +16,7 @@
   };
   const $=id=>document.getElementById(id);
   function sevCard(id,en,ar){
-    return '<article class="qs-card" data-question="'+id+'"><fieldset aria-required="true"><legend class="qs-en">'+en+
+    return '<article class="qs-card" data-question="'+id+'"><fieldset role="radiogroup" aria-required="true"><legend class="qs-en">'+en+
       ' <span class="qs-required">* مطلوب</span></legend><p class="qs-ar">خلال الشهر الماضي، '+ar+
       '</p><span class="qs-translation">ترجمة توضيحية</span><div class="qs-options">'+
       choices.map((choice,i)=>'<label><input type="radio" required name="'+id+'" value="'+i+'">'+
@@ -24,7 +24,7 @@
       '</div></fieldset></article>';
   }
   function binCard(id,en,ar){
-    return '<article class="qs-card" data-question="'+id+'"><fieldset aria-required="true"><legend class="qs-en">'+en+
+    return '<article class="qs-card" data-question="'+id+'"><fieldset role="radiogroup" aria-required="true"><legend class="qs-en">'+en+
       ' <span class="qs-required">* مطلوب</span></legend><p class="qs-ar">خلال الشهر الماضي، '+ar+
       '</p><span class="qs-translation">ترجمة توضيحية</span><div class="qs-options qs-binary">'+
       '<label><input type="radio" required name="'+id+'" value="1"><span class="qs-choice"><strong>Yes</strong><small>نعم</small></span></label>'+

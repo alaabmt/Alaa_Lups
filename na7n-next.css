@@ -349,3 +349,42 @@ html[dir=rtl] [data-art=energy],html[dir=rtl] [data-art=sun]{transform:scaleX(-1
 .med-page .med-hero-inner>*,.med-page .med-shell>*{min-width:0}.med-page .med-hero h1{overflow-wrap:anywhere}
 @media(max-width:600px){html[data-nx-size="2"] .patient-table{table-layout:fixed;width:100%}html[data-nx-size="2"] .patient-table th,html[data-nx-size="2"] .patient-table td{overflow-wrap:anywhere;padding-inline:8px}html[data-nx-size="2"] .med-page .med-hero h1{font-size:34px!important}}
 .nx-tag{max-width:calc(100% - 24px);box-sizing:border-box}
+
+/* ---------- picture block at the top of a guide ---------- */
+.nx-peek{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px;align-items:center;width:min(1080px,calc(100% - 40px));margin:26px auto 30px;border-radius:34px;background:var(--nx-mist);overflow:hidden;box-sizing:border-box;color:var(--nx-ink)}
+.na7n-newly .nx-peek{width:min(940px,calc(100% - 36px))}.fatigue-shell .nx-peek{width:100%}.page-hero+.nx-peek{width:min(1140px,calc(100% - 40px))}.med-page .nx-peek{width:min(1040px,calc(100% - 40px))}
+.nx-peek .nx-lesson-art{border-radius:0;align-self:stretch}
+@media(min-width:761px){.nx-peek .nx-lesson-art{min-height:350px}.nx-peek .nx-lesson-art svg{position:absolute;inset:0;width:100%;height:100%}}
+.nx-peek-side{display:grid;gap:14px;padding:26px 0;padding-inline-end:28px}
+main .nx-peek .nx-peek-side h2{margin:0;padding:0;border:0;font-size:clamp(23px,2.5vw,31px);line-height:1.4;color:var(--nx-ink);letter-spacing:0}
+main .nx-peek .nx-peek-side p{margin:0;font-size:19px;line-height:1.75;color:var(--nx-ink)}
+main .nx-peek .nx-peek-side p:empty{display:none}
+.nx-peek .nx-seg button{min-height:50px;font-size:17px}
+.nx-peek .nx-seg button[aria-pressed=true]{background:var(--nx-plum);color:#fff}
+.nx-peek .nx-actions{display:flex;flex-wrap:wrap;gap:10px;margin:0}
+.nx-peek .nx-btn{flex:1 1 150px;padding-inline:16px}
+.nx-peek .nx-btn.is-soft{background:#fff}
+.nx-peek-next{grid-column:1/-1;display:flex;align-items:center;gap:14px;min-height:62px;padding:8px 26px;background:var(--nx-plum);color:#fff!important;font-size:18px;font-weight:600;line-height:1.5;text-decoration:none!important}
+.nx-peek-next:hover{background:#5d3f8c}.nx-peek-next .nx-i{flex:0 0 28px;width:28px;height:28px}
+.nx-peek.is-card{display:block;background:var(--nx-peach)}
+.nx-peek.is-card a{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:18px;align-items:end;padding:24px 28px 0;color:var(--nx-ink)!important;text-decoration:none!important}
+.nx-peek.is-card a:hover strong{text-decoration:underline;text-underline-offset:5px}
+.nx-peek.is-card span{display:grid;gap:6px;align-self:center;padding-bottom:24px}
+.nx-peek.is-card strong{font-size:clamp(22px,2.5vw,29px);line-height:1.4}.nx-peek.is-card small{font-size:18px;line-height:1.65}
+.nx-peek.is-card svg{display:block;width:150px;height:150px}
+html.nx-night .nx-peek-next{filter:invert(1) hue-rotate(180deg)}
+@media(max-width:760px){.nx-peek{grid-template-columns:minmax(0,1fr);width:calc(100% - 32px);margin:18px auto 24px;border-radius:28px}.nx-peek-side{padding:18px 18px 20px}.nx-peek-next{padding:10px 18px;font-size:17px}.nx-peek.is-card a{grid-template-columns:minmax(0,1fr) 104px;padding:18px 18px 0}.nx-peek.is-card svg{width:104px;height:104px}.nx-peek.is-card span{padding-bottom:18px}}
+@media print{.nx-peek .nx-seg,.nx-peek .nx-actions,.nx-peek-next,.nx-peek.is-card{display:none}}
+
+/* ---------- iPhone: fields under 16px make the whole page zoom in ---------- */
+@media(max-width:900px){#cm-reply-input,main select,main textarea,main input:not([type=radio]):not([type=checkbox]):not([type=range]):not([type=file]){font-size:16px!important}}
+
+/* ---------- easier to see: links inside text are underlined, small labels are darker ---------- */
+.med-breadcrumb a,.stories-page a[href^="mailto:"],main p a[href^="mailto:"]{text-decoration:underline;text-underline-offset:4px}
+.stories-gallery .story-values-grid span{color:#754b95!important}
+
+/* ---------- the review box stays, in less space, while no doctor has approved the page ---------- */
+.na7n-medical-status:not([data-verified=true]){margin:10px auto 6px;padding:11px 16px;font-family:"Readex Pro",Arial,sans-serif}
+.na7n-medical-status:not([data-verified=true]) h2{margin:0 0 2px;font-size:16px;line-height:1.6}
+.na7n-medical-status:not([data-verified=true]) p{margin:0;font-size:15px;line-height:1.6}
+@media(max-width:760px){.page-hero{padding-top:22px!important;padding-bottom:12px!important}.na7n-newly .na7n-learning-hero{padding-top:16px}}

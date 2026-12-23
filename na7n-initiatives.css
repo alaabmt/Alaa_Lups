@@ -28,7 +28,7 @@
 .na7n-initiatives .mi-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .na7n-initiatives .mi-card{background:#fff;border:1px solid #e4dbea;border-radius:22px;padding:25px;display:flex;flex-direction:column;min-width:0;box-shadow:0 8px 22px #4227510b}
 .na7n-initiatives .mi-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:22px}
-.na7n-initiatives .mi-card-num{font-size:27px;line-height:1;font-weight:850;color:#b39aca;font-variant-numeric:tabular-nums}
+.na7n-initiatives .mi-card-num{font-size:27px;line-height:1;font-weight:850;color:#7d5aa3;font-variant-numeric:tabular-nums}
 .na7n-initiatives .mi-status{border-radius:999px;padding:6px 11px;font-size:12px;font-weight:800;line-height:1.45;background:#edf6ef;color:#356147;border:1px solid #d0e5d6}
 .na7n-initiatives .mi-status.plan{background:#f3edf8;border-color:#e7d9ef;color:#644582}
 .na7n-initiatives .mi-card h3{font-size:21px;line-height:1.42;margin:0 0 13px;color:#39274b}

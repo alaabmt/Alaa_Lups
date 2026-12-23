@@ -102,7 +102,7 @@
     const shell = document.createElement("div");
     shell.className = "na7n-header-brand";
     const brand = createLink("", home, "na7n-header-logo");
-    brand.setAttribute("aria-label", t("نحن، الصفحة الرئيسية", "NA7N home"));
+    brand.setAttribute("aria-label", t("نَحْنُ | الذئبة، الصفحة الرئيسية", "NA7N | Lupus, home page"));
     const image = document.createElement("img");
     image.src = "na7n-logo-mark.svg";
     image.alt = "";

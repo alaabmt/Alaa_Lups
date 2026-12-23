@@ -61,6 +61,7 @@
 
   /* ---------- listening: reads what is visible, sentence by sentence ---------- */
   const synth = window.speechSynthesis;
+  synth?.getVoices(); // iPhone and Chrome load the voices only after the first request
   const voices = () => synth ? synth.getVoices().filter((v) => new RegExp(en ? "^en([-_]|$)" : "^ar([-_]|$)", "i").test(v.lang)) : [];
   const bestVoice = () => {
     const score = (v) => (/natural|neural|premium|enhanced|high quality/i.test(v.name) ? 100 : 0) + (/^ar[-_](AE|SA)$/i.test(v.lang) ? 15 : 0) + (v.default ? 5 : 0) + (v.localService ? 2 : 0);
@@ -98,7 +99,11 @@
         };
         step(from);
       };
-      if (synth.getVoices().length) begin(); else setTimeout(begin, 450);
+      if (synth.getVoices().length) begin(); else {
+        // iPhone allows speech only when it starts inside the tap, so open it with a silent word and then wait for the voices.
+        const open = new SpeechSynthesisUtterance(" "); open.volume = 0; synth.speak(open);
+        setTimeout(begin, 450);
+      }
     };
     window.addEventListener("pagehide", stop);
     return { say, stop, pieces };
