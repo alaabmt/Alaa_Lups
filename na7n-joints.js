@@ -67,8 +67,13 @@ window.na7nJoints = (() => {
     const each = FINGERS.map((name, i) => { const parts = all.filter((j) => j.finger === i); return !parts.length ? "" : name + " (" + (parts.length === HAND[i].at.length ? t("كل المفاصل", "all joints") : parts.map((j) => PARTS[j.part]).join(t("، ", ", "))) + ")"; }).filter(Boolean);
     return t("", "the fingers of the ") + whole + ": " + each.join(t("، ", ", "));
   };
+  // how long morning stiffness lasts, from waking to best improvement (the way it is measured in studies). Shown as told, with no meaning added
+  const MORNING = en ? ["No morning stiffness", "a few minutes", "about 15 minutes", "about half an hour", "about 45 minutes", "about an hour", "about an hour and a half", "about 2 hours", "about 3 hours", "about 4 hours", "more than 4 hours"]
+    : ["لا تيبس في الصباح", "بضع دقائق", "نحو ربع ساعة", "نحو نصف ساعة", "نحو 45 دقيقة", "نحو ساعة", "نحو ساعة ونصف", "نحو ساعتين", "نحو 3 ساعات", "نحو 4 ساعات", "أكثر من 4 ساعات"];
+  const stiff = (marks) => Object.values(marks).some((m) => m.includes("s"));
+  const morningLine = (i) => !i ? MORNING[0] + "." : t("تيبس الصباح: ", "Morning stiffness: ") + MORNING[i] + t("، من الاستيقاظ إلى أكبر تحسّن.", ", from waking to best improvement.");
   // one time for all the signs is said once at the end; different times are said with each sign
-  const sentence = (marks) => {
+  const sentence = (marks, morning) => {
     const times = new Set(Object.values(marks).map(timeOf)), same = times.size === 1 ? [...times][0] : -1, groups = new Map();
     order.forEach((id) => { if (id in marks) groups.set(marks[id], [...(groups.get(marks[id]) || []), id]); });
     const out = [...groups].flatMap(([mark, ids]) => {
@@ -76,7 +81,7 @@ window.na7nJoints = (() => {
       const end = (times.size > 1 && timeOf(mark) >= 0 ? AFTER[timeOf(mark)] : "") + ".", feel = feelings(feelOf(mark)) + t(" في ", " in ");
       return [...(places.length ? [feel + and(places) + end] : []), ...SIDES.filter((side) => hands[side].some((j) => ids.includes(j.id))).map((side) => feel + fingersOf(side, ids) + end)];
     });
-    return [...out, ...(same >= 0 ? [STARTED[same]] : [])].join(" ");
+    return [...out, ...(same >= 0 ? [STARTED[same]] : []), ...(MORNING[morning] && stiff(marks) ? [morningLine(morning)] : [])].join(" ");
   };
   // gives a time to the signs that have none
   const timed = (marks, time) => { const i = TIMES.indexOf(time); return i < 0 ? marks : Object.fromEntries(Object.entries(marks).map(([id, m]) => [id, timeOf(m) < 0 ? m + i : m])); };
@@ -125,7 +130,7 @@ window.na7nJoints = (() => {
     box.append(key);
     return box;
   };
-  return { FEEL, TIMES, AFTER, feelOf, timeOf, timed, known, body, hands, HAND_AT, mirror, nameOf, handName, sentence, union, icon, handArt, picture, draw };
+  return { FEEL, TIMES, AFTER, MORNING, stiff, feelOf, timeOf, timed, known, body, hands, HAND_AT, mirror, nameOf, handName, sentence, union, icon, handArt, picture, draw };
   };
   const arabic = speak(false), english = speak(true);
   return { ...(document.documentElement.lang === "en" ? english : arabic), arabic, english };
