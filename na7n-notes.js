@@ -6,13 +6,16 @@ window.na7nNotes = (() => {
   const empty = () => ({ change: { what: "", since: "", effect: "" }, notes: [], medicines: [], questions: [] });
   const read = (store) => { try { return JSON.parse(store.getItem(KEY) || "null"); } catch (_) { return null; } };
   const kept = () => { try { return localStorage.getItem(KEY) !== null; } catch (_) { return false; } };
-  const text = (v) => typeof v === "string" ? v.slice(0, 400) : "";
+  const text = (v, most = 400) => typeof v === "string" ? v.slice(0, most) : "";
+  // joints chosen on the body picture: known places only, each with p (pain), w (swelling), s (stiffness)
+  const JOINT = /^(?:(?:shoulder|elbow|wrist|hip|knee|ankle|foot)|f1-[12]|f[2-5]-[123])-[rl]$/;
+  const joints = (v) => v && typeof v === "object" ? Object.fromEntries(Object.entries(v).filter(([k, f]) => JOINT.test(k) && /^p?w?s?$/.test(f))) : {};
   const list = (v, map) => Array.isArray(v) ? v.slice(0, 30).map(map) : [];
   const get = () => {
     const d = read(sessionStorage) || (kept() ? read(localStorage) : null) || {};
     return {
       change: { what: text(d.change?.what), since: text(d.change?.since), effect: text(d.change?.effect) },
-      notes: list(d.notes, (n) => ({ id: text(n?.id), place: text(n?.place), seen: text(n?.seen), since: text(n?.since) })),
+      notes: list(d.notes, (n) => ({ id: text(n?.id), place: text(n?.place), seen: text(n?.seen, 2400), since: text(n?.since), marks: joints(n?.marks) })),
       medicines: list(d.medicines, (m) => ({ name: text(m?.name), how: text(m?.how) })),
       questions: list(d.questions, text)
     };

@@ -146,7 +146,8 @@ html[dir=rtl] .nx-sky,html[dir=rtl] .nx-sky-front{transform:scaleX(-1)}
 
 /* ---------- body map ---------- */
 .nx-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 34px;align-items:start;margin-top:18px}
-.nx-body-stage{position:relative;border-radius:34px;background:var(--nx-peach);overflow:hidden}
+.nx-body-stage{position:relative;border-radius:34px;background:#f4b48d;scroll-margin-block:10px}
+.nx-body-pic{position:relative;border-radius:inherit;background:var(--nx-peach);overflow:hidden}
 .nx-body-stage svg{display:block;width:100%;height:auto}
 .nx-body-stage .nx-people{position:absolute;inset-inline:0;bottom:12px;display:flex;justify-content:center;gap:6px;padding:0 10px}
 .nx-people button{min-height:44px;padding:4px 14px;border:0;border-radius:22px;background:rgba(255,255,255,.72);color:var(--nx-ink);font-size:15px;font-weight:500;cursor:pointer}
@@ -165,6 +166,58 @@ html[dir=rtl] .nx-sky,html[dir=rtl] .nx-sky-front{transform:scaleX(-1)}
 .nx-actions{display:flex;flex-wrap:wrap;gap:10px}
 .nx-saved{padding:12px 18px;border-radius:18px;background:var(--nx-leaf);color:#17382c;font-weight:500}
 .nx-saved a{font-weight:700;text-decoration:underline;text-underline-offset:4px}
+/* the signs stay in view while the picture is on screen; the page clips its own width, so the body need not */
+html:has(.nx-body-stage) body{overflow:visible}
+html:has(.nx-body-stage) .site-header{position:relative!important}
+.nx-body-stage{width:100%;max-width:500px;margin-inline:auto}
+.nx-body-pic>svg{cursor:pointer}
+.nx-spot[hidden],.nx-people[hidden],.nx-joints[hidden],.nx-palette[hidden],.nx-panel [hidden]{display:none}
+.nx-arm{transition:transform .5s cubic-bezier(.3,1.35,.5,1)}
+.nx-arm[data-arm=r]{transform-origin:150px 134px}.nx-arm[data-arm=l]{transform-origin:240px 134px}
+.nx-fingers{opacity:0;transition:opacity .3s}
+.is-joints .nx-arm[data-arm=r]{transform:rotate(30deg)}.is-joints .nx-arm[data-arm=l]{transform:rotate(-30deg)}
+.is-joints .nx-fingers{opacity:1}
+.is-joints .nx-body-pic>svg{cursor:default}
+.nx-hand{animation:nx-grow .35s ease-out}
+@keyframes nx-grow{from{transform:scale(.35);opacity:0}}
+.nx-joint{position:absolute;display:grid;place-items:center;width:max(42px,10.8%);aspect-ratio:1;padding:0;border:0;border-radius:50%;background:none;transform:translate(-50%,-50%);cursor:pointer;touch-action:manipulation}
+.nx-joint svg{width:88%;height:auto;border-radius:50%}
+.nx-joint:hover svg{background:rgba(255,255,255,.55)}
+.nx-joint.is-marked svg{animation:nx-pop .25s ease-out}
+@keyframes nx-pop{from{transform:scale(.5)}}
+.nx-joint.is-active svg{box-shadow:0 0 0 3px #ffd35c,0 0 0 5px var(--nx-night)}
+.nx-joint.is-hand{width:max(74px,19%);aspect-ratio:auto;gap:2px;justify-items:center;border-radius:18px}
+.nx-joint.is-hand svg{width:auto;height:40px}
+.nx-joint.is-hand span,.nx-joint-side{padding:1px 9px;border-radius:12px;background:#fff;color:var(--nx-ink);font-size:14px;font-weight:600;line-height:1.6;white-space:nowrap}
+.nx-joint-side{position:absolute;transform:translate(-50%,-50%);background:var(--nx-night);color:#fff}
+.nx-joint-back,.nx-joint-all{position:absolute;min-height:44px;padding:4px 16px;border:0;border-radius:22px;background:#fff;color:var(--nx-ink);font-size:16px;font-weight:600;cursor:pointer}
+.nx-joint-back{display:inline-flex;align-items:center;gap:6px;top:12px;right:12px;padding-inline-start:10px}.nx-joint-back .nx-i{width:22px;height:22px;flex:none}html[lang=en] .nx-joint-back{right:auto;left:12px}
+.nx-joint-all{transform:translate(-50%,-50%);background:var(--nx-plum);color:#fff;white-space:nowrap}
+.nx-joints .nx-people button{background:#fff}
+.nx-palette{position:sticky;z-index:4;bottom:12px;display:grid;gap:8px;margin:0 10px;padding:12px;border-radius:24px;background:#fff;box-shadow:0 8px 24px rgba(47,27,70,.22)}
+.nx-body-stage.is-joints{padding-bottom:12px}
+.nx-palette p{margin:0;font-size:17px;font-weight:600;line-height:1.5;color:var(--nx-ink);text-align:center;outline:0}
+.nx-feel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.nx-feel button{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 8px;min-height:52px;min-width:0;padding:4px 2px;line-height:1.4;border:2px solid #b79fd4;border-radius:18px;background:#fff;color:var(--nx-ink);font-size:17px;font-weight:600;cursor:pointer;touch-action:manipulation}
+.nx-feel svg{flex:none;width:30px;height:30px}
+.nx-feel button:hover{background:var(--nx-mist)}
+.nx-feel button[aria-pressed=true]{background:var(--nx-plum);border-color:var(--nx-plum);color:#fff}
+.nx-feel button:disabled{opacity:.5;cursor:default;background:#fff}
+.nx-panel textarea{resize:vertical;overflow:hidden}
+.nx-stale{font-size:16px}
+.nx-stale button,.nx-joint-clear{padding:8px 0;border:0;background:none;color:var(--nx-plum);font-size:16px;font-weight:600;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.nx-joint-clear{justify-self:start;min-height:44px}
+.nx-joint-card{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:10px 22px;margin:12px 0 4px}
+.nx-joint-card figure{margin:0;break-inside:avoid}
+.nx-joint-card figcaption{display:flex;justify-content:space-between;gap:8px;font-size:15px;font-weight:600;line-height:1.5}
+.nx-joint-card .is-body{width:min(260px,100%)}.nx-joint-card .is-hand{width:148px}.nx-joint-card .is-hand figcaption{justify-content:center;text-align:center}
+.nx-joint-card svg{display:block;width:100%;height:auto}
+.nx-joint-key{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;flex:1 0 100%;margin:0;font-size:16px}
+.nx-joint-key span{display:inline-flex;align-items:center;gap:7px}.nx-joint-card .nx-joint-key svg{width:26px;height:26px}
+.nx-item .nx-joint-card{justify-content:flex-start}.nx-item .is-body{width:170px}.nx-item .is-hand{width:120px}.nx-item .nx-joint-card figcaption{font-size:13px}
+.nx-item-edit{display:inline-block;padding:8px 0;font-weight:600;color:var(--nx-plum);text-decoration:underline;text-underline-offset:4px}
+@media(max-width:760px){.nx-body-stage{scroll-margin-block:0 76px}.nx-palette{bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
+@media(max-width:350px){.nx-palette{margin-inline:6px;padding:10px 8px}.nx-feel{gap:6px}.nx-feel button{font-size:15px}}
 @media(max-width:860px){.nx-body{grid-template-columns:minmax(0,1fr);width:100%}.nx-body-stage{border-radius:0 0 34px 34px;max-width:520px;width:100%;margin-inline:auto}.nx-panel{padding:20px 5vw 0}.nx-panel .nx-btn{flex:1 1 150px}}
 
 /* ---------- visit card ---------- */
@@ -334,8 +387,8 @@ html[dir=rtl] .nx-place svg{transform:scaleX(-1)}
 .nx-more-info[open]{padding-bottom:20px}
 .nx-more-info .section,.nx-more-info .sm-home-section{width:auto!important;margin:0 20px 16px!important;padding:22px!important;border-radius:24px;background:#fff!important}
 .nx-home .home-safety{padding-top:54px}
-.nx-sources{width:min(1140px,90vw);margin:0 auto;padding:4px 0 44px;box-sizing:border-box;text-align:center;font-size:16px;line-height:1.8}
-.nx-sources a{display:inline-block;padding:4px 0;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+p.nx-sources{width:min(1140px,90vw);margin:0 auto;padding:4px 0 44px;box-sizing:border-box;text-align:center;font-size:16px;line-height:1.8}
+p.nx-sources a{display:inline-block;padding:4px 0;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .nx-fold{width:min(940px,calc(100% - 36px));margin:0 auto;padding:0 0 26px}
 .nx-fold .home-daily-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:16px}
 .nx-fold .home-daily-grid>*{padding:22px;border:1px solid var(--nx-lilac);border-radius:22px}
