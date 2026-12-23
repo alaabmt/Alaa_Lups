@@ -7,9 +7,9 @@ window.na7nNotes = (() => {
   const read = (store) => { try { return JSON.parse(store.getItem(KEY) || "null"); } catch (_) { return null; } };
   const kept = () => { try { return localStorage.getItem(KEY) !== null; } catch (_) { return false; } };
   const text = (v, most = 400) => typeof v === "string" ? v.slice(0, most) : "";
-  // joints chosen on the body picture: known places only, each with p (pain), w (swelling), s (stiffness)
+  // joints chosen on the body picture: known places only, each with p (pain), w (swelling), s (stiffness) and the number of its time
   const JOINT = /^(?:(?:shoulder|elbow|wrist|hip|knee|ankle|foot)|f1-[12]|f[2-5]-[123])-[rl]$/;
-  const joints = (v) => v && typeof v === "object" ? Object.fromEntries(Object.entries(v).filter(([k, f]) => JOINT.test(k) && /^p?w?s?$/.test(f))) : {};
+  const joints = (v) => v && typeof v === "object" ? Object.fromEntries(Object.entries(v).filter(([k, f]) => JOINT.test(k) && /^p?w?s?[0-3]?$/.test(f))) : {};
   const list = (v, map) => Array.isArray(v) ? v.slice(0, 30).map(map) : [];
   const get = () => {
     const d = read(sessionStorage) || (kept() ? read(localStorage) : null) || {};

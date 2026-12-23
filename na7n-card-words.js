@@ -4,7 +4,8 @@
    and never sent anywhere: the card shows them in Arabic, inside a frame. */
 window.na7nCardWords = (() => {
   "use strict";
-  const TIMES = [["اليوم", "Today"], ["هذا الأسبوع", "This week"], ["منذ أسابيع", "For weeks"], ["منذ أشهر", "For months"]];
+  const J = window.na7nJoints, both = (key) => J.arabic[key].map((x, i) => [x, J.english[key][i]]);
+  const TIMES = both("TIMES"), AFTER = both("AFTER");
   // the first four are the ready questions of the card, the others come from the Ramadan part of uae-life
   const QUESTIONS = [
     ["ما التفسير المحتمل لهذا التغيّر؟", "What could explain this change?"],
@@ -44,6 +45,8 @@ window.na7nCardWords = (() => {
   };
   // choosing one of these takes the other away; "*" stands for the rest of its row
   const OPPOSITE = [["لا تغيّر مهم", "*"], ["القرحة تؤلمني", "القرحة لا تؤلمني"], ["تساعدني الراحة", "لا تساعدني الراحة"], ["كما على العلبة", "أوقفته"]];
+  // these can start at different times, so each can carry its own time: "a new rash, since today."
+  const TIMED = new Set([...CHANGES.slice(0, 4), ...PLACE_SAYS.brain, PLACE_SAYS.skin[0], PLACE_SAYS.skin[2], ...PLACE_SAYS.kidney].map(([ar]) => ar)), TIMELESS = CHANGES[4];
   const PHRASES = [...TIMES, ...QUESTIONS, ...CHANGES, ...DAY.flatMap(([, says]) => says), ...TAKING, ...Object.values(PLACE_SAYS).flat()];
   const PLACES = { brain: "Head and memory", mouth: "Mouth and nose", fingers: "Finger colour", tired: "Tiredness", skin: "Skin and hair", chest: "Chest", kidney: "Kidneys", joint: "Joints" };
   const MEDICINES = [
@@ -66,14 +69,28 @@ window.na7nCardWords = (() => {
   // a text is read sentence by sentence, and what lies between two ready sentences is left exactly as it was written
   const sentences = (s) => s.match(/[^.؟?!\n]*[.؟?!\n]+|[^.؟?!\n]+$/g) || [];
   const bare = (s) => s.replace(/[.\s]+$/, "").trim();
-  const has = (s, say) => sentences(s).some((x) => bare(x) === say);
-  const drop = (s, say) => sentences(s).filter((x) => bare(x) !== say).join("").trim();
+  // a sentence without its time, and the number of that time
+  const core = (x) => {
+    const b = bare(x), i = AFTER.findIndex((a) => a.some((w) => b.endsWith(w) && TIMED.has(arabicOf(b.slice(0, -w.length)))));
+    return i < 0 ? [b, -1] : [b.slice(0, -AFTER[i].find((w) => b.endsWith(w)).length), i];
+  };
+  const arabicOf = (s) => PHRASES.find((x) => x[0] === s || x[1] === s)?.[0] || "";
+  const has = (s, say) => sentences(s).some((x) => core(x)[0] === say);
+  const drop = (s, say) => sentences(s).filter((x) => core(x)[0] !== say).join("").trim();
+  // ready sentences one by one, and between them the reader's own words as they were written
+  const parts = (s) => {
+    const out = []; let own = "";
+    const flush = () => { if (own.trim()) out.push({ text: own.trim() }); own = ""; };
+    sentences(s).forEach((x) => { const [say, i] = core(x), fixed = phrase(say); if (!fixed) { own += x; return; } flush(); out.push({ text: x.trim(), say: fixed, time: i, english: fixed + (i < 0 ? "" : AFTER[i][1]) + (/\.\s*$/.test(x) ? "." : "") }); });
+    flush(); return out;
+  };
   const add = (s, say) => { const own = s.trim(); return own + (!own ? "" : /[.؟?!:،,;؛…]$/.test(own) ? " " : ". ") + say + "."; };
 
   /* The buttons under a field. A touch writes the sentence into the field, a second touch takes it out;
      whatever the reader wrote stays. "na7n-paint" asks the buttons to look at the field again. */
   const en = document.documentElement.lang === "en", at = en ? 1 : 0;
   const el = (tag, className, text) => { const e = document.createElement(tag); if (className) e.className = className; if (text) e.textContent = text; return e; };
+  const enter = (field, text) => { field.value = text; field.dispatchEvent(new Event("input", { bubbles: true })); };
   const watch = (field, paint) => { field.addEventListener("input", paint); field.addEventListener("na7n-paint", paint); paint(); };
   const tellBox = (field, says) => {
     const p = el("p", "nx-care nx-ready-tell"); p.setAttribute("role", "status"); let last = null;
@@ -97,7 +114,7 @@ window.na7nCardWords = (() => {
           next = add(next, x[at]);
           if (field.maxLength > 0 && next.length > field.maxLength) return;
         }
-        field.value = next; field.dispatchEvent(new Event("input", { bubbles: true }));
+        enter(field, next);
       });
       return b;
     }));
@@ -117,5 +134,31 @@ window.na7nCardWords = (() => {
     });
     tabs.append(...names); box.append(tabs, ...rows, tellBox(field, list.flatMap(([, says]) => says))); return box;
   };
-  return { TIMES, QUESTIONS, CHANGES, DAY, TAKING, PLACE_SAYS, PHRASES, PLACES, MEDICINES, isArabic, phrase, medicine, sentences, bare, has, ready, groups };
+  /* "When did it start?" One row for one sign, and a row with a name for each when there are more.
+     A ready sentence keeps its time in the text. The time of the reader's own words is kept by get and set. */
+  const when = (box, field, says, get, set) => {
+    const title = el("b", "", en ? "When did it start?" : "متى بدأ؟"), rows = el("div", "nx-when-rows"); box.classList.add("nx-when"); box.append(title, rows);
+    let shape = null, paints = [];
+    const timeOf = (x) => { const s = sentences(field.value).find((y) => core(y)[0] === x[at]); return s ? core(s)[1] : -1; };
+    const put = (x, i) => sentences(field.value).map((y) => core(y)[0] === x[at] ? /^\s*/.exec(y)[0] + x[at] + (i < 0 ? "" : AFTER[i][at]) + "." + /\s*$/.exec(y)[0] : y).join("");
+    const paint = () => {
+      const on = says.filter((x) => TIMED.has(x[0]) && has(field.value, x[at])), own = parts(field.value).some((p) => !p.say), none = has(field.value, TIMELESS[at]) && !own;
+      // a time chosen before the sentence belongs to that sentence
+      if (get() && (none || on.length && !own)) { const i = TIMES.findIndex((w) => w.includes(get())); set(""); const wait = on.filter((x) => timeOf(x) < 0); if (i >= 0 && wait.length) { wait.forEach((x) => { field.value = put(x, i); }); enter(field, field.value); return; } }
+      const signs = [...on.map((x) => ({ name: x[at], now: () => timeOf(x), pick: (i) => enter(field, put(x, i)) })), ...(own || !on.length ? [{ name: en ? "What you wrote" : "ما كتبته بكلماتك", now: () => TIMES.findIndex((w) => w[at] === get()), pick: (i) => { set(i < 0 ? "" : TIMES[i][at]); paint(); } }] : [])];
+      box.hidden = none; const next = signs.map((s) => s.name).join("|");
+      if (next !== shape) {
+        shape = next; rows.classList.toggle("is-many", signs.length > 1);
+        paints = signs.map((s) => {
+          const chips = el("div", "nx-chips"), name = el("span", "nx-when-name", s.name); chips.setAttribute("role", "group"); chips.setAttribute("aria-label", title.textContent + (signs.length > 1 ? " " + s.name : ""));
+          chips.append(...TIMES.map((w, i) => { const b = el("button", "", w[at]); b.type = "button"; b.addEventListener("click", () => s.pick(s.now() === i ? -1 : i)); return b; }));
+          return [signs.length > 1 ? [name, chips] : [chips], () => [...chips.children].forEach((b, i) => b.setAttribute("aria-pressed", String(s.now() === i)))];
+        });
+        rows.replaceChildren(...paints.flatMap(([nodes]) => nodes));
+      }
+      paints.forEach(([, p]) => p());
+    };
+    watch(field, paint); return box;
+  };
+  return { TIMES, AFTER, TIMED, parts, when, QUESTIONS, CHANGES, DAY, TAKING, PLACE_SAYS, PHRASES, PLACES, MEDICINES, isArabic, phrase, medicine, sentences, bare, has, ready, groups };
 })();

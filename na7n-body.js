@@ -40,7 +40,10 @@
   const REST = { shoulder: [150, 138], elbow: [131, 190], wrist: [121, 236], hip: [172, 246], knee: [171, 314], ankle: [172, 398], foot: [150, 421], hand: [121, 254] };
   const old = store.get().notes.find((n) => n.id === "joint");
   let marks = { ...(old?.marks || {}) }, active = [], saved = !!old, own = old?.seen || "", when = old?.since || "", written = "", undo = null, ui = null;
-  const auto = () => { const s = J.sentence(marks); return s && when ? s + " " + J.STARTED[since.indexOf(when)] : s; };
+  // each joint carries its own time. A time chosen before any joint belongs to the first joints
+  const settle = () => { if (when && Object.keys(marks).length) { marks = J.timed(marks, when); when = ""; } };
+  const auto = () => J.sentence(marks), without = () => Object.keys(marks).filter((id) => J.timeOf(marks[id]) < 0);
+  settle();
   const mode = () => /^#hand-[rl]$/.test(location.hash) ? location.hash.slice(1) : location.hash === "#joints" ? "joints" : "map";
   const hash = (m) => m === "map" ? location.pathname + location.search : "#" + m;
   const go = (m) => { history.pushState({ nx: (history.state?.nx || 0) + 1 }, "", hash(m)); show(true); };
@@ -53,9 +56,12 @@
   const palette = el("div", "nx-palette"), question = el("p"), feel = el("div", "nx-feel"); palette.dir = en ? "ltr" : "rtl";
   question.id = "nx-feel-q"; question.tabIndex = -1; question.setAttribute("role", "status"); feel.setAttribute("role", "group"); feel.setAttribute("aria-labelledby", question.id);
   J.FEEL.forEach(([k, name]) => { const b = press("", "", () => setFeel(k)); b.dataset.feel = k; b.append(J.icon(k), el("span", "", name)); feel.append(b); });
-  palette.append(question, feel);
+  const time = el("div", "nx-palette-time"), timeName = el("p", "", t("متى بدأ؟", "When did it start?")); timeName.id = "nx-time-q"; time.setAttribute("role", "group"); time.setAttribute("aria-labelledby", timeName.id);
+  const setTime = (ids, i) => { const off = ids.every((id) => J.timeOf(marks[id]) === i); ids.forEach((id) => { marks[id] = J.feelOf(marks[id]) + (off ? "" : i); }); changed(); };
+  since.forEach((w, i) => time.append(press("", w, () => setTime(active, i))));
+  palette.append(question, feel, timeName, time);
   const put = (node, x, y, top = 0) => { node.style.left = (x / 390 * 100) + "%"; node.style.top = ((y - top) / 446 * 100) + "%"; return node; };
-  const words = (f) => f ? J.FEEL.filter(([k]) => f.includes(k)).map(([, w]) => w).join(t("، ", ", ")) : t("بلا وصف بعد", "not described yet");
+  const words = (f) => (J.feelOf(f) ? J.FEEL.filter(([k]) => f.includes(k)).map(([, w]) => w).join(t("، ", ", ")) : t("بلا وصف بعد", "not described yet")) + (J.timeOf(f) < 0 ? "" : J.AFTER[J.timeOf(f)]);
   const paint = (b, name, f, on) => { b.replaceChildren(J.icon(f)); b.classList.toggle("is-marked", f !== undefined); b.classList.toggle("is-active", on); b.setAttribute("aria-pressed", String(f !== undefined)); b.setAttribute("aria-label", name + (f === undefined ? "" : t("، ", ", ") + words(f))); };
   let dots = [], drawn = "";
   const build = () => {
@@ -87,6 +93,8 @@
     question.textContent = !n ? (Object.keys(marks).length ? t("المس مفصلًا آخر، أو راجع الجملة في الأسفل.", "Touch another joint, or check the sentence below.") : t("المس كل مفصل لاحظت فيه تغيّرًا.", "Touch each joint where you noticed a change."))
       : (n < 3 ? active.map(short).join(t(" و", " and ")) : n > 10 ? t(n + " مفصلًا", n + " joints") : t(n + " مفاصل", n + " joints")) + t(": بماذا تشعر؟", ": what do you feel?");
     [...feel.children].forEach((b) => { b.disabled = !n; b.setAttribute("aria-pressed", String(!!f && f.includes(b.dataset.feel))); });
+    time.hidden = timeName.hidden = !f; // the time comes after the feeling
+    if (f) [...time.children].forEach((b, i) => b.setAttribute("aria-pressed", String(active.every((id) => J.timeOf(marks[id]) === i))));
   };
   const changed = () => { undo = null; refresh(); };
   // touch: choose. Touch an earlier joint: change its signs. Touch the open joint again: remove it.
@@ -101,7 +109,7 @@
     else { if (active.length && marks[active[0]]) active = []; left.forEach((id) => { marks[id] = ""; active.push(id); }); }
     changed();
   };
-  const setFeel = (k) => { const f = marks[active[0]], next = FEEL.filter((x) => x === k ? !f.includes(k) : f.includes(x)).join(""); active.forEach((id) => { marks[id] = next; }); changed(); };
+  const setFeel = (k) => { const f = marks[active[0]], next = FEEL.filter((x) => x === k ? !f.includes(k) : f.includes(x)).join(""); active.forEach((id) => { marks[id] = next + marks[id].replace(/\D/g, ""); }); changed(); };
   const fit = (f) => { f.style.height = "auto"; f.style.height = Math.max(84, f.scrollHeight + 4) + "px"; };
   // put the new sentence in place of the old one, and never over the reader's own words
   const write = (force) => {
@@ -119,7 +127,7 @@
     return store.set(d);
   };
   const refresh = (force) => {
-    drawDots(); if (!ui) return;
+    settle(); drawDots(); if (!ui) return;
     write(force);
     if (saved && !save()) { saved = false; ui.fail(); }
     ui.state();
@@ -131,8 +139,9 @@
     label.append(el("b", "", t("ماذا أسجّل؟", "What should I write down?")), " " + s.note);
     const stale = el("p", "nx-stale"); stale.hidden = true; stale.append(t("تغيّرت العلامات على الصورة. ", "The signs on the picture have changed. "), press("", t("اكتب الجملة من جديد", "Write the sentence again"), () => { refresh(true); field.focus({ preventScroll: true }); }));
     ask.append(label, field, stale);
-    const chips = el("div", "nx-chips"); chips.setAttribute("role", "group"); chips.setAttribute("aria-label", t("متى بدأ؟", "When did it start?"));
-    since.forEach((w) => chips.append(press("", w, () => { when = when === w ? "" : w; refresh(); })));
+    // here one touch gives a time to every joint that has none. Different times are changed on the picture, joint by joint
+    const began = el("b"), chips = el("div", "nx-chips"), began2 = el("div", "nx-ask"); began.id = "nx-began"; chips.setAttribute("role", "group"); chips.setAttribute("aria-labelledby", began.id); began2.append(began, chips);
+    since.forEach((w, i) => chips.append(press("", w, () => { const all = Object.keys(marks), none = without(); if (all.length) setTime(none.length ? none : all, i); else { when = when === w ? "" : w; refresh(); } })));
     const status = el("p", "nx-saved"), actions = el("div", "nx-actions"), open = el("a", "nx-btn", t("افتح بطاقة موعدي", "Open my visit card")); status.setAttribute("role", "status"); open.href = "my-visit" + suffix;
     const add = press("nx-btn", t("أضف إلى موعدي", "Add to my visit"), () => {
       if (!Object.keys(marks).length && !own.trim()) { ui.say(t("المس مفصلًا في الصورة أولًا، أو اكتب ملاحظتك.", "Touch a joint on the picture first, or write your note.")); return; }
@@ -145,7 +154,9 @@
     ui = {
       field, stale, say: (m) => { status.hidden = false; status.textContent = m; }, fail: () => ui.say(t("لم تُحفظ الملاحظة. يمنع هذا المتصفح الحفظ.", "The note was not saved. This browser blocks saving.")),
       state: () => {
-        [...chips.children].forEach((c) => c.setAttribute("aria-pressed", String(c.textContent === when)));
+        const all = Object.values(marks).map(J.timeOf), none = without().length, times = new Set(all);
+        began2.hidden = !none && times.size > 1; began.textContent = t("متى بدأ؟", "When did it start?") + (all.length < 2 ? "" : none && times.size > 1 ? t(" (المفاصل التي بلا مدة)", " (the joints without a time)") : t(" (كل المفاصل)", " (all the joints)"));
+        [...chips.children].forEach((c, i) => c.setAttribute("aria-pressed", String(all.length ? times.size === 1 && times.has(i) : c.textContent === when)));
         add.hidden = saved; open.hidden = !saved; status.hidden = !saved;
         if (saved) status.textContent = t("الملاحظة وصورتها في بطاقة موعدك، وتتغيّر مع كل تعديل هنا.", "The note and its picture are on your visit card. They follow every change you make here.");
         clear.hidden = !Object.keys(marks).length && !undo; clear.textContent = undo ? t("تراجع عن المسح", "Undo") : t("امسح العلامات", "Clear the signs");
@@ -154,7 +165,7 @@
     };
     field.addEventListener("input", () => { own = field.value; fit(field); ui.stale.hidden = true; if (saved) { if (!save()) ui.fail(); else ui.state(); } });
     actions.append(add, open, guide);
-    panel.replaceChildren(el("h2", "", s.name), ask, chips, actions, status, clear, el("p", "", s.text), el("p", "nx-care", s.soon), el("p", "nx-quiet", t("هذا ليس تشخيصًا. قد تكون للعَرَض أسباب أخرى.", "This is not a diagnosis. A symptom can have other causes.")));
+    panel.replaceChildren(el("h2", "", s.name), ask, began2, actions, status, clear, el("p", "", s.text), el("p", "nx-care", s.soon), el("p", "nx-quiet", t("هذا ليس تشخيصًا. قد تكون للعَرَض أسباب أخرى.", "This is not a diagnosis. A symptom can have other causes.")));
     written = own.includes(auto()) ? auto() : ""; ui.state(); fit(field);
   };
   const show = (moved) => {
@@ -201,11 +212,8 @@
     label.htmlFor = "nx-seen"; label.append(strong, " " + s.note);
     const field = el("textarea", "nx-field"); field.id = "nx-seen"; field.rows = 2; field.maxLength = 600; field.placeholder = t("المس جملة، أو اكتب بكلماتك", "Touch a sentence, or use your own words"); field.value = saved?.seen || "";
     ask.append(label, field, window.na7nCardWords.ready(field, window.na7nCardWords.PLACE_SAYS[s.id], t("جمل جاهزة", "Ready sentences"))); parts.push(ask);
-    const began = el("b", "", t("متى بدأ؟", "When did it start?")), chips = el("div", "nx-chips"); began.id = "nx-began"; chips.setAttribute("role", "group"); chips.setAttribute("aria-labelledby", began.id);
     let when = saved?.since || "", onCard = !!saved;
-    since.forEach((w) => chips.append(press("", w, () => { when = when === w ? "" : w; mark(); follow(); })));
-    const mark = () => [...chips.children].forEach((c) => c.setAttribute("aria-pressed", String(c.textContent === when)));
-    mark(); const time = el("div", "nx-ask"); time.append(began, chips); parts.push(time);
+    const began = el("div", "nx-ask"); parts.push(began);
     const status = el("p", "nx-saved"), actions = el("div", "nx-actions"), open = el("a", "nx-btn", t("افتح بطاقة موعدي", "Open my visit card")); status.setAttribute("role", "status"); open.href = "my-visit" + suffix;
     // once the note is on the card, the card follows every change, as it does for the joints
     const put = () => {
@@ -219,6 +227,7 @@
     const state = () => { add.hidden = onCard; open.hidden = !onCard; status.hidden = !onCard; if (onCard) status.textContent = t("الملاحظة في بطاقة موعدك، وتتغيّر مع كل تعديل هنا.", "The note is on your visit card. It follows every change you make here."); };
     const grow = () => { field.style.height = "auto"; field.style.height = Math.max(84, field.scrollHeight + 4) + "px"; };
     field.addEventListener("input", () => { grow(); follow(); }); state();
+    window.na7nCardWords.when(began, field, window.na7nCardWords.PLACE_SAYS[s.id], () => when, (v) => { when = v; follow(); });
     actions.append(add, open, guide); parts.push(actions, status, el("p", "nx-quiet", t("هذا ليس تشخيصًا. قد تكون للعَرَض أسباب أخرى.", "This is not a diagnosis. A symptom can have other causes.")));
     panel.replaceChildren(...parts); grow();
     if (moved && matchMedia("(max-width:860px)").matches) panel.scrollIntoView({ block: "nearest", behavior: calm() });
