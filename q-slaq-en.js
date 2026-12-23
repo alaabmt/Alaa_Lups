@@ -14,7 +14,7 @@
   function card(row,binary){
     const [id,name]=row;
     const q=document.createElement("article");q.className="qs-card";q.dataset.question=id;
-    const field=document.createElement("fieldset");field.setAttribute("aria-required","true");
+    const field=document.createElement("fieldset");field.setAttribute("role","radiogroup");field.setAttribute("aria-required","true");
     const legend=document.createElement("legend");legend.textContent=name+" ";
     const required=document.createElement("span");required.className="qs-required";required.textContent="Required";
     legend.append(required);field.append(legend);

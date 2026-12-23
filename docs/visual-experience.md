@@ -46,8 +46,20 @@ Put these two lines before `</head>`:
 <script src="na7n-comfort.js?v=20261223-1"></script>
 ```
 
-When one of the shared files changes, change the version number after `?v=` on all pages, so readers do not keep the old file.
+When a shared file changes, the version number after `?v=` does not have to change (see the approval rule below).
+
+## Picture block in the older guides
+
+Ten guides have a picture block near the top (`nx-peek`, script `na7n-peek.js`), and the visit and pregnancy guides have a link card to the visit card. The words are the same as in the picture lessons in `na7n-learn.js`. When a doctor changes a lesson sentence, change it in the lesson and in the guide, in both languages. Where a page has a "Safety first" note near the top, the picture stays below it.
+
+## Design changes and the doctor's approval
+
+A doctor's approval belongs to the exact page file (SHA-256). Any change to a guide's HTML, even a new version number after `?v=`, ends the approval and the page must be reviewed again.
+
+- Finish changes to the guide pages before doctors start to review.
+- After approval, make design changes only in the shared CSS and JS files, and do not change the number after `?v=` on approved pages. The site tells browsers to keep files for 10 minutes only, so readers get the new file soon after.
+- Do not add medical words through a script. Words added by a script are not part of the approved file.
 
 ## Undo
 
-The whole layer was added in one commit. `git revert <commit>` brings the earlier design back. No page was deleted.
+The layer was added in separate commits: first the new pages and tools, then the picture block in the guides. `git revert <commit>`, newest first, brings the earlier design back. No page was deleted.
