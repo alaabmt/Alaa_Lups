@@ -17,7 +17,7 @@ window.na7nNotes = (() => {
       change: { what: text(d.change?.what), since: text(d.change?.since), effect: text(d.change?.effect) },
       notes: list(d.notes, (n) => ({ id: text(n?.id), place: text(n?.place), seen: text(n?.seen, 2400), since: text(n?.since), marks: joints(n?.marks) })),
       medicines: list(d.medicines, (m) => ({ name: text(m?.name), how: text(m?.how) })),
-      questions: list(d.questions, text)
+      questions: list(d.questions, (q) => text(q))
     };
   };
   const set = (data) => {
