@@ -31,22 +31,39 @@
     tools: ["أدوات المريض", "Patient tools"],
     assessment: ["متابعة صحتك", "Track your health"],
     governance: ["حوكمة المحتوى", "Governance"],
-    about: ["عن نَحْنُ", "About NA7N"]
+    about: ["عن نَحْنُ", "About NA7N"],
+    today: ["اليوم", "Today"],
+    learn: ["تعلّم بالصور", "Learn with pictures"],
+    "my-body": ["جسمي", "My body"],
+    "my-visit": ["موعدي", "My visit"],
+    "uae-life": ["الشمس ورمضان في الإمارات", "Sun and Ramadan in the UAE"],
+    family: ["الذئبة والعائلة", "Lupus and family"],
+    "weekly-checkin": ["كيف كان أسبوعك؟", "How was your week?"],
+    "heritage-nutrition": ["التراث والتغذية", "Heritage and nutrition"]
   };
   const t = (ar, english) => en ? english : ar;
   const page = labels[slug] ? labels[slug][en ? 1 : 0] : document.title.split("|")[0].trim();
   const local = (name) => name + (en ? "-en.html" : ".html");
-  const targets = [
-    [t("الرئيسية", "Home"), home + "#needs", "home"],
-    [t("المواضيع", "Topics"), home + "#topics", "topics"],
-    [t("الأدوات", "Tools"), home + "#tools", "tools"]
-  ];
   const createLink = (label, href, className) => {
     const a = document.createElement("a");
     a.href = href;
     a.textContent = label;
     if (className) a.className = className;
     return a;
+  };
+  const iconPaths = {
+    home: "M4 11l8-7 8 7v9h-5v-6H9v6H4z",
+    today: "M12 4v2M5.6 6.6l1.4 1.4M18.4 6.6L17 8M3 14h2M19 14h2M7.5 16a4.5 4.5 0 0 1 9 0M3 19h18",
+    learn: "M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14",
+    "my-body": "M12 3a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM5 11h14M12 11v5M12 16l-4 5M12 16l4 5M12 8v3",
+    "my-visit": "M5 5h14v16H5zM8 3v4M16 3v4M8 12h8M8 16h5",
+    menu: "M4 7h16M4 12h16M4 17h16"
+  };
+  const svgIcon = name => {
+    const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg"), path = document.createElementNS(ns, "path");
+    svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true"); svg.classList.add("nx-i");
+    path.setAttribute("d", iconPaths[name]); svg.append(path);
+    return svg;
   };
   const doctorPortalHref = en ? "doctor-review-en.html" : "doctor-review.html";
   const doctorPortalLabel = t("مراجعة الأطباء", "Doctor review");
@@ -72,21 +89,16 @@
   }
   const header = document.querySelector("header.site-header");
   if (header) {
-    const links = [
-      [t("الرئيسية", "Home"), home, isHome],
-      [t("افهم الذئبة", "Understand lupus"), local("about-lupus"), slug === "about-lupus"],
-      [t("العلاج", "Treatment"), local("treatment"), slug === "treatment"],
-      [t("الحياة اليومية", "Everyday life"), local("living"), slug === "living"],
-      [t("الأدوات", "Tools"), local("tools"), slug === "tools"],
-      [t("تابع صحتك", "Track your health"), local("assessment"), slug === "assessment"],
-      [t("المكتبة المرئية", "Video library"), local("video-library"), slug === "video-library"],
-      [t("قصصنا", "Stories"), local("stories"), slug === "stories"],
-      [t("المجتمع", "Community"), local("community"), slug === "community"],
-      [t("مبادراتنا", "Our initiatives"), local("initiatives"), slug === "initiatives"],
-      [t("الحوكمة", "Governance"), local("governance"), slug === "governance"],
-      [t("عن نحن", "About"), local("about"), slug === "about"]
+    // Five everyday doors stay visible. Every other page is one tap away under "More".
+    const primary = [["today"], ["learn", t("تعلّم", "Learn")], ["my-body"], ["my-visit"], ["stories", t("قصصنا", "Stories")]];
+    const more = [
+      [t("أدلة الذئبة", "Lupus guides"), ["about-lupus", "newly-diagnosed", "symptoms", "diagnosis-tests", "treatment", "kidneys", "skin-sun", "pregnancy", "faq"]],
+      [t("حياتي اليومية", "My daily life"), en ? ["living", "uae-life", "family", "heritage-nutrition"] : ["living", "fatigue", "uae-life", "family", "heritage-nutrition"]],
+      [t("المتابعة والأدوات", "Follow-up and tools"), ["assessment", "tools", "appointment"]],
+      [t("شاهد وشارك", "Watch and share"), ["video-library", "articles", "community", "initiatives"]],
+      [t("عن نَحْنُ", "About NA7N"), ["about", "governance"]]
     ];
-    header.classList.add("na7n-standard-header");
+    header.classList.add("nx-header");
     const shell = document.createElement("div");
     shell.className = "na7n-header-brand";
     const brand = createLink("", home, "na7n-header-logo");
@@ -135,77 +147,56 @@
     shell.append(portalShortcut);
     const toggle = document.createElement("button");
     toggle.type = "button";
-    toggle.className = "na7n-menu-toggle";
-    toggle.setAttribute("aria-controls", "na7n-global-menu");
+    toggle.className = "nx-menu-toggle";
+    toggle.setAttribute("aria-controls", "nx-more");
     toggle.setAttribute("aria-expanded", "false");
-    toggle.setAttribute("aria-label", t("فتح قائمة التنقل", "Open navigation menu"));
-    toggle.textContent = "☰";
-    const menu = document.createElement("nav");
-    menu.id = "na7n-global-menu";
-    menu.className = "na7n-global-menu";
-    menu.hidden = true;
-    menu.setAttribute("aria-label", t("القائمة الرئيسية", "Main navigation"));
-    links.forEach(([title, href, current]) => {
-      const a = createLink(title, href);
-      if (current) { a.setAttribute("aria-current", "page"); a.classList.add("active"); }
-      menu.append(a);
+    toggle.append(svgIcon("menu"));
+    const toggleText = document.createElement("span");
+    toggleText.textContent = t("المزيد", "More");
+    toggle.append(toggleText);
+    const row = document.createElement("div");
+    row.className = "nx-nav";
+    row.setAttribute("role", "navigation");
+    row.setAttribute("aria-label", t("القائمة الرئيسية", "Main navigation"));
+    const navLink = (key, text) => {
+      const a = createLink(text || labels[key][en ? 1 : 0], local(key));
+      if (slug === key) a.setAttribute("aria-current", "page");
+      return a;
+    };
+    primary.forEach(([key, text]) => row.append(navLink(key, text)));
+    const panel = document.createElement("div");
+    panel.id = "nx-more";
+    panel.className = "nx-more";
+    panel.hidden = true;
+    panel.setAttribute("role", "navigation");
+    panel.setAttribute("aria-label", t("جميع الصفحات", "All pages"));
+    more.forEach(([title, keys]) => {
+      const group = document.createElement("div");
+      group.className = "nx-more-group";
+      const heading = document.createElement("strong");
+      heading.textContent = title;
+      group.append(heading);
+      keys.forEach(key => group.append(navLink(key)));
+      panel.append(group);
     });
-    const accountMenuLink = createLink(t("حسابي", "My Account"), accountPage, "account-link");
-    if (slug === "account") accountMenuLink.setAttribute("aria-current", "page");
-    menu.append(accountMenuLink);
     const portalMenuLink = createLink(doctorPortalLabel, doctorPortalHref, "na7n-doctor-portal");
     portalMenuLink.hidden = true;
-    menu.append(portalMenuLink);
-    // Keep the global menu visible on desktop and collapsible on smaller screens.
-    const desktopQuery = window.matchMedia("(min-width: 1051px)");
-    const syncMenuForViewport = () => {
-      const desktop = desktopQuery.matches;
-      toggle.hidden = desktop;
-      toggle.setAttribute("aria-expanded", "false");
-      toggle.setAttribute("aria-label", t("فتح قائمة التنقل", "Open navigation menu"));
-      toggle.textContent = "☰";
-      menu.classList.remove("open");
-      menu.hidden = !desktop;
+    panel.lastElementChild.append(portalMenuLink);
+    const setMenu = open => {
+      panel.hidden = !open;
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.setAttribute("aria-label", open ? t("إغلاق قائمة جميع الصفحات", "Close all pages menu") : t("المزيد: جميع الصفحات", "More: all pages"));
     };
-    if (typeof desktopQuery.addEventListener === "function") {
-      desktopQuery.addEventListener("change", syncMenuForViewport);
-    } else if (typeof desktopQuery.addListener === "function") {
-      desktopQuery.addListener(syncMenuForViewport);
-    }
-    syncMenuForViewport();
-
-    toggle.addEventListener("click", () => {
-      if (desktopQuery.matches) return;
-      const open = toggle.getAttribute("aria-expanded") === "true";
-      toggle.setAttribute("aria-expanded", String(!open));
-      toggle.setAttribute("aria-label", open ? t("فتح قائمة التنقل", "Open navigation menu") : t("إغلاق قائمة التنقل", "Close navigation menu"));
-      toggle.textContent = open ? "☰" : "×";
-      menu.hidden = open;
-      menu.classList.toggle("open", !open);
-    });
-    menu.addEventListener("click", event => {
-      if (!desktopQuery.matches && event.target.closest("a")) {
-        toggle.setAttribute("aria-expanded", "false");
-        menu.classList.remove("open");
-        menu.hidden = true;
-      }
-    });
+    setMenu(false);
+    toggle.addEventListener("click", () => setMenu(panel.hidden));
+    panel.addEventListener("click", event => { if (event.target.closest("a")) setMenu(false); });
     document.addEventListener("keydown", event => {
-      if (event.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
-        toggle.click();
-        toggle.focus();
-      }
+      if (event.key === "Escape" && !panel.hidden) { setMenu(false); toggle.focus(); }
     });
     document.addEventListener("pointerdown", event => {
-      if (!desktopQuery.matches && !menu.hidden && !header.contains(event.target)) {
-        menu.hidden = true;
-        menu.classList.remove("open");
-        toggle.setAttribute("aria-expanded", "false");
-        toggle.setAttribute("aria-label", t("فتح قائمة التنقل", "Open navigation menu"));
-        toggle.textContent = "☰";
-      }
+      if (!panel.hidden && !header.contains(event.target)) setMenu(false);
     });
-    header.replaceChildren(shell, toggle, menu);
+    header.replaceChildren(shell, row, toggle, panel);
     const authClient = window.na7nSupabase;
     if (authClient) {
       authClient.auth.getSession().then(({ data }) => syncDoctorPortal(data?.session?.user || null));
@@ -215,7 +206,8 @@
 
   // Breadcrumb is a stable location cue even on a page opened from an external link.
   const main = document.querySelector("main");
-  if (main && !isHome) {
+  const appPage = ["today", "learn", "my-body", "my-visit"].includes(slug);
+  if (main && !isHome && !appPage) {
     const crumb = document.createElement("nav");
     crumb.className = "na7n-breadcrumb";
     crumb.setAttribute("aria-label", t("مسار التصفح", "Breadcrumb"));
@@ -253,7 +245,9 @@
       articles: ["faq", "about-lupus"],
       "video-library": ["about-lupus", "articles"],
       faq: ["about-lupus", "appointment"],
-      about: ["about-lupus", "stories"]
+      about: ["about-lupus", "stories"],
+      "uae-life": ["skin-sun", "my-visit"],
+      family: ["stories", "about-lupus"]
     };
     const section = document.createElement("section");
     section.className = "na7n-context";
@@ -317,20 +311,13 @@
   const bottom = document.createElement("nav");
   bottom.className = "na7n-bottom-nav";
   bottom.setAttribute("aria-label", t("التنقل السريع", "Quick navigation"));
-  const icon = {home:"⌂",topics:"☰",tools:"▤"};
-  for (const [label, href, key] of targets) {
-    const a = createLink("", href);
-    const symbol = document.createElement("span");
-    symbol.className = "na7n-bottom-symbol";
-    symbol.setAttribute("aria-hidden", "true");
-    symbol.textContent = icon[key];
-    const txt = document.createElement("span");
-    txt.textContent = label;
-    a.append(symbol, txt);
-    if ((key === "home" && isHome && !location.hash) || (key === "topics" && location.hash === "#topics") || (key === "tools" && slug === "tools")) {
-      a.setAttribute("aria-current", "page");
-    }
+  [["home", t("الرئيسية", "Home"), home], ["today"], ["learn", t("تعلّم", "Learn")], ["my-body"], ["my-visit"]].forEach(([key, text, href]) => {
+    const a = createLink("", href || local(key));
+    const label = document.createElement("span");
+    label.textContent = text || labels[key][en ? 1 : 0];
+    a.append(svgIcon(key), label);
+    if (key === "home" ? isHome : slug === key) a.setAttribute("aria-current", "page");
     bottom.append(a);
-  }
+  });
   document.body.append(bottom);
 })();
