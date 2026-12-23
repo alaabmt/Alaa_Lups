@@ -63,7 +63,7 @@
   const example = {
     change: { what: t("إرهاق أكثر من السابق", "More tired than before"), since: t("منذ أسابيع", "For weeks"), effect: t("أوقفت المشي المسائي، وأنام بعد العمل مباشرة.", "I stopped my evening walk and sleep straight after work.") },
     notes: [{ id: "joint", place: t("المفاصل", "Joints"), seen: t("تيبس في الأصابع صباحًا نحو ساعة", "Finger stiffness in the morning for about an hour"), since: t("هذا الأسبوع", "This week") }],
-    medicines: [{ name: t("هيدروكسي كلوروكين", "Hydroxychloroquine"), how: t("كما على العلبة", "As on the label") }, { name: t("فيتامين د", "Vitamin D"), how: t("كما على العلبة", "As on the label") }],
+    medicines: [{ name: t("هيدروكسي كلوروكوين", "Hydroxychloroquine"), how: t("كما على العلبة", "As on the label") }, { name: t("فيتامين د", "Vitamin D"), how: t("كما على العلبة", "As on the label") }],
     questions: [ideas[0], ideas[1], ideas[3]]
   };
   const sections = (d) => {

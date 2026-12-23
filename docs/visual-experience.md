@@ -35,6 +35,9 @@ The home page has a new design with a search box that understands everyday words
 
 - All new pages show their sources and the line "Internal medical review: pending documented clinician review". They must not be called medically reviewed before that is done.
 - The search gives an emergency message for a short list of urgent words (998 for an ambulance in the UAE, 999 for police). It is a safety prompt and not triage. A clinician should review the list in `na7n-search.js`.
+- The urgent list has two parts: `danger` (single words) and `signs` (words that must appear together, such as "weak" and "one side"). A sign is added only when a guide on this site or an NHS emergency list already calls it urgent. High fever, a severe headache alone, severe belly pain alone, blood in the urine and a stiff neck alone open a guide and are open questions for the reviewing doctors.
+- After a change to the list, test real sentences in both languages, and also ordinary ones ("numb fingers in the cold", "too many medicines") so that they do not cause a false alarm.
+- Source links were checked in December 2026. The old NIAMS lupus pages closed, so the links go to MedlinePlus (US National Institutes of Health) and the US Office on Women's Health. The introduction text of four Arabic guides still names NIAMS because the text was first written from it.
 - The pages give no doses and no diagnosis.
 
 ## Adding a page
