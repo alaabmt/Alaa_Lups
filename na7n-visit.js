@@ -14,6 +14,9 @@
     t("ماذا سأراقب، ومتى نراجع النتيجة؟", "What should I watch for, and when do we review it?")
   ];
   let data = store.get();
+  const joints = window.na7nJoints, marked = (n) => n.marks && Object.keys(n.marks).length > 0;
+  // the time is written once, even when the sentence already says it
+  const when = (n) => n.since && !n.seen.toLowerCase().includes(n.since.toLowerCase()) ? n.since : "";
   const what = $("#nx-what"), effect = $("#nx-effect"), chips = $("[data-since]"), notes = $("[data-notes]"), meds = $("[data-meds]"), asks = $("[data-asks]"), own = $("[data-own]"), status = $("[data-status]"), keepBox = $("#nx-keep");
   const say = (m) => { status.textContent = m; };
   const save = () => { if (!store.set(data)) say(t("لا يستطيع هذا المتصفح حفظ البطاقة. اعرضها أو انسخها قبل إغلاق الصفحة.", "This browser cannot save the card. Show it or copy it before you close the page.")); };
@@ -21,7 +24,8 @@
   const drawNotes = () => {
     notes.replaceChildren(...data.notes.map((n) => {
       const li = el("li", "nx-item"), body = el("div");
-      body.append(el("strong", "", n.place), document.createTextNode([n.seen, n.since].filter(Boolean).join(en ? ". " : "، ")));
+      body.append(el("strong", "", n.place), document.createTextNode([n.seen, when(n)].filter(Boolean).join(en ? ". " : "، ")));
+      if (marked(n)) { const edit = el("a", "nx-item-edit", t("عدّل على الصورة", "Change on the picture")); edit.href = "my-body" + (en ? "-en" : "") + ".html#joints"; body.append(joints.picture(n.marks), edit); }
       li.append(body, remove(t("احذف ملاحظة: ", "Delete note: ") + n.place, () => { data.notes = data.notes.filter((x) => x.id !== n.id); save(); drawNotes(); }));
       return li;
     }));
@@ -60,9 +64,10 @@
   own.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); addOwn(); } });
 
   /* ---------- the card the doctor reads ---------- */
+  const exampleMarks = { "wrist-r": "p", "knee-l": "pw", "f2-1-r": "ps", "f2-2-r": "ps", "f3-1-r": "ps", "f3-2-r": "ps" };
   const example = {
     change: { what: t("إرهاق أكثر من السابق", "More tired than before"), since: t("منذ أسابيع", "For weeks"), effect: t("أوقفت المشي المسائي، وأنام بعد العمل مباشرة.", "I stopped my evening walk and sleep straight after work.") },
-    notes: [{ id: "joint", place: t("المفاصل", "Joints"), seen: t("تيبس في الأصابع صباحًا نحو ساعة", "Finger stiffness in the morning for about an hour"), since: t("هذا الأسبوع", "This week") }],
+    notes: [{ id: "joint", place: t("المفاصل", "Joints"), seen: joints.sentence(exampleMarks) + t(" بدأ هذا الأسبوع. يستمر التيبس صباحًا نحو ساعة.", " It started this week. The stiffness lasts about an hour in the morning."), since: t("هذا الأسبوع", "This week"), marks: exampleMarks }],
     medicines: [{ name: t("هيدروكسي كلوروكوين", "Hydroxychloroquine"), how: t("كما على العلبة", "As on the label") }, { name: t("فيتامين د", "Vitamin D"), how: t("كما على العلبة", "As on the label") }],
     questions: [ideas[0], ideas[1], ideas[3]]
   };
@@ -72,7 +77,7 @@
     if (d.change.since) change.push(["p", t("متى بدأ: ", "Started: ") + d.change.since]);
     if (d.change.effect) change.push(["p", t("أثره في يومي: ", "Effect on my day: ") + d.change.effect]);
     if (change.length) out.push([t("أهم تغيّر منذ الزيارة السابقة", "Main change since the last visit"), change]);
-    if (d.notes.length) out.push([t("ما لاحظته", "What I noticed"), d.notes.map((n) => ["li", n.place + (n.seen ? ": " + n.seen : "") + (n.since ? " (" + n.since + ")" : "")])]);
+    if (d.notes.length) out.push([t("ما لاحظته", "What I noticed"), [...d.notes.map((n) => ["li", n.place + (n.seen ? ": " + n.seen : "") + (when(n) ? " (" + when(n) + ")" : "")]), ...d.notes.filter(marked).map((n) => ["picture", joints.picture(n.marks)])]]);
     const list = d.medicines.filter((m) => m.name.trim());
     if (list.length) out.push([t("أدويتي الحالية", "My current medicines"), list.map((m) => ["li", m.name.trim() + (m.how.trim() ? ": " + m.how.trim() : "")])]);
     if (d.questions.length) out.push([t("أسئلتي", "My questions"), d.questions.map((q) => ["oli", q])]);
@@ -87,7 +92,7 @@
     card.replaceChildren(...s.map(([title, rows]) => {
       const part = el("section"); part.append(el("h2", "", title));
       let list = null;
-      rows.forEach(([kind, text]) => { if (kind.endsWith("li")) { if (!list) { list = el(kind === "oli" ? "ol" : "ul"); part.append(list); } list.append(el("li", "", text)); } else { const p = el("p", "", ""); p.style.margin = "2px 0 0"; p.append(kind === "strong" ? el("strong", "", text) : text); part.append(p); } });
+      rows.forEach(([kind, text]) => { if (kind === "picture") part.append(text); else if (kind.endsWith("li")) { if (!list) { list = el(kind === "oli" ? "ol" : "ul"); part.append(list); } list.append(el("li", "", text)); } else { const p = el("p", "", ""); p.style.margin = "2px 0 0"; p.append(kind === "strong" ? el("strong", "", text) : text); part.append(p); } });
       return part;
     }), el("p", "nx-quiet", (isExample ? t("مثال فقط: هذه المعلومات خيالية. ", "Example only: this information is invented. ") : "") + foot));
     back = document.activeElement; show.hidden = false; document.body.style.overflow = "hidden"; show.scrollTop = 0; closeButton.focus({ preventScroll: true });
@@ -107,7 +112,7 @@
   $("[data-copy]").addEventListener("click", async () => {
     const s = sections(data);
     if (!s.length) { say(t("اكتب شيئًا واحدًا أولًا، ثم انسخ البطاقة.", "Write one thing first, then copy the card.")); return; }
-    const text = s.map(([title, rows]) => title + "\n" + rows.map(([k, v]) => (k.endsWith("li") ? "- " : "") + v).join("\n")).join("\n\n") + "\n\n" + foot;
+    const text = s.map(([title, rows]) => title + "\n" + rows.filter(([k]) => k !== "picture").map(([k, v]) => (k.endsWith("li") ? "- " : "") + v).join("\n")).join("\n\n") + "\n\n" + foot;
     try { await navigator.clipboard.writeText(text); say(t("نُسخت البطاقة. الصقها حيث تريد.", "The card is copied. Paste it where you want.")); }
     catch (_) { say(t("لم يسمح المتصفح بالنسخ. اعرض البطاقة ثم انسخها يدويًا.", "The browser did not allow copying. Show the card and copy it by hand.")); }
   });

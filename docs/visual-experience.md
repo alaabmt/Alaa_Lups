@@ -7,7 +7,7 @@ This note explains the visual layer added to the site: what it does, where it li
 | Page | Purpose |
 | --- | --- |
 | `today` | Choose low, medium or good energy and get one, two or three small steps |
-| `my-body` | Touch a place on the figure and see what is worth writing down. It names no disease |
+| `my-body` | Touch a place on the figure and see what is worth writing down. It names no disease. Joints have their own picture (see "Joint picture") |
 | `my-visit` | One card with the main change, medicines and questions, made to be read in about one minute |
 | `learn` | Six short lessons: see the picture change, listen, answer one question. No score |
 | `uae-life` | Sun, heat and Ramadan questions in the UAE |
@@ -20,14 +20,25 @@ The home page has a new design with a search box that understands everyday words
 - `na7n-next.css`: all new styles. New class names start with `nx-`.
 - `na7n-comfort.js`: text size, night light and the listen button on every public page.
 - `na7n-notes.js`: the notes shared by `my-body`, `my-visit` and `uae-life`.
+- `na7n-joints.js`: the joints, their three signs, the sentence and the picture for the visit card. Used by `my-body` and `my-visit`.
 - `na7n-today.js`, `na7n-body.js`, `na7n-visit.js`, `na7n-learn.js`, `na7n-life.js`, `na7n-search.js`: one file for each page or function.
 - `fonts/`: Readex Pro, served from this site under the SIL Open Font Licence (`fonts/OFL.txt`).
+
+## Joint picture
+
+- The reader touches a joint, chooses pain, swelling or stiffness, and the sentence is written from the picture. A second touch removes the joint. Seven joints on each side of the body, and 14 finger joints in a large picture of each hand (`#joints`, `#hand-r`, `#hand-l`).
+- The person in the drawing faces the reader, so the reader's right is on the left of the screen. The labels "Your right" and "Patient's right" must stay.
+- The signs differ in shape as well as colour (disc, ring, bar), so they can be read in black and white.
+- The page repeats only what was chosen. It gives no joint count, score or meaning. Do not add one without the reviewing doctors.
+- The reader's own words are never replaced. When they no longer match the picture, a button offers to write the sentence again.
+- The note goes to the visit card only when the reader asks. After that, the card follows each change. The card shows a plain body, and each hand that has a sign.
+- The line about a sudden, severe, swollen or hot joint follows the NHS page on septic arthritis (reviewed there on 3 September 2026). It waits for clinician review like the rest of the page.
 
 ## Privacy
 
 - Nothing written on `my-body`, `my-visit`, `today`, or in the home search is sent to a server.
 - `today`, `my-body` and `my-visit` carry a Content Security Policy that blocks sending (`connect-src 'none'; form-action 'none'`).
-- Visit notes disappear when the tab closes. The reader can choose to keep them on the device, and can delete everything with one button.
+- Visit notes, and the joints chosen on the picture, disappear when the tab closes. The reader can choose to keep them on the device, and can delete everything with one button.
 - The only other stored value is the display choice (text size and night light), under `na7n-comfort`.
 - The listen button uses the voice of the device or browser. Some browsers create the voice on their own servers, so personal pages have no automatic page reading.
 

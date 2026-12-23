@@ -10,40 +10,190 @@
     { id: "skin", side: "r", y: 34, at: [216, 62], name: t("الجلد والشعر", "Skin and hair"), text: t("قد يظهر طفح بأشكال مختلفة، وقد تزيد بعض أعراض الجلد بعد التعرض للشمس. وقد لا يبدو الطفح أحمر على البشرة الداكنة.", "A rash can take different forms, and some skin symptoms get worse after sun exposure. On darker skin a rash may not look red."), note: t("صورة واضحة، ومتى بدأ الطفح، وهل كان بعد الشمس؟", "A clear photo, when the rash started, and whether it came after sun."), guide: "skin-sun" },
     { id: "chest", side: "r", y: 112, at: [224, 166], name: t("الصدر", "Chest"), text: t("قد يكون لألم الصدر أو صعوبة التنفس أسباب مختلفة، وبعضها يحتاج إلى تقييم سريع.", "Chest pain or trouble breathing can have different causes, and some need quick assessment."), urgent: t("ألم جديد أو شديد في الصدر، أو صعوبة واضحة في التنفس: اطلب المساعدة الآن. لا تنتظر حتى تسجّل.", "New or severe chest pain, or clear trouble breathing: get help now. Do not wait to write it down."), stop: true, guide: "symptoms" },
     { id: "kidney", side: "r", y: 190, at: [220, 222], name: t("الكلى", "Kidneys"), text: t("قد لا تشعر بشيء في البداية. تحليل البول مهم، ولا يكفي الشعور الجيد وحده للاطمئنان.", "You may feel nothing at first. Urine tests matter: feeling well is not enough to be sure."), note: t("تاريخ آخر تحليل للبول. وهل لاحظت تورمًا في القدمين أو حول العينين، أو بولًا رغويًا يتكرر؟", "The date of your last urine test. Any swelling in the feet or around the eyes, or urine that is often foamy?"), guide: "kidneys" },
-    { id: "joint", side: "r", y: 268, at: [220, 314], name: t("المفاصل", "Joints"), text: t("قد تتأثر مفاصل متعددة، وقد يكون التيبس أوضح عند الاستيقاظ. ولألم المفاصل أسباب كثيرة.", "Several joints may be affected, and stiffness may be clearer on waking. Joint pain has many causes."), note: t("أي مفاصل؟ وكم يستمر التيبس صباحًا؟ وهل يوجد تورم؟", "Which joints? How long does morning stiffness last? Is there swelling?"), guide: "symptoms" }
+    { id: "joint", side: "r", y: 268, at: [220, 314], name: t("المفاصل", "Joints"), text: t("قد تتأثر مفاصل متعددة، وقد يكون التيبس أوضح عند الاستيقاظ. ولألم المفاصل أسباب كثيرة.", "Several joints may be affected, and stiffness may be clearer on waking. Joint pain has many causes."), note: t("تُكتب الجملة من الصورة، ويمكنك تعديلها. أضف مثلًا: كم يستمر التيبس صباحًا؟", "The picture writes this for you, and you can change it. You could add how long morning stiffness lasts."), soon: t("ألم شديد مفاجئ في مفصل، مع تورم أو سخونة فوقه أو حرارة في الجسم: اطلب رعاية طبية عاجلة، ولا تنتظر موعدك.", "Sudden, severe pain in a joint, with swelling, heat over it or a fever: get urgent medical care. Do not wait for your appointment."), guide: "symptoms" }
   ];
   const since = [t("اليوم", "Today"), t("هذا الأسبوع", "This week"), t("منذ أسابيع", "For weeks"), t("منذ أشهر", "For months")];
-  const stage = document.querySelector(".nx-body-stage"), svg = stage.querySelector("svg"), panel = document.querySelector(".nx-panel"), lines = svg.querySelector("[data-lines]");
-  const store = window.na7nNotes;
-  let current = "joint", figure = "woman";
+  const startWords = [t("بدأ اليوم.", "It started today."), t("بدأ هذا الأسبوع.", "It started this week."), t("بدأ منذ أسابيع.", "It has lasted for weeks."), t("بدأ منذ أشهر.", "It has lasted for months.")];
+  const stage = document.querySelector(".nx-body-stage"), pic = stage.querySelector(".nx-body-pic"), svg = pic.querySelector("svg"), people = pic.querySelector(".nx-people"), panel = document.querySelector(".nx-panel"), lines = svg.querySelector("[data-lines]");
+  const store = window.na7nNotes, J = window.na7nJoints;
+  let current = "", figure = "woman";
   const el = (tag, className, text) => { const e = document.createElement(tag); if (className) e.className = className; if (text) e.textContent = text; return e; };
+  const press = (className, text, onClick) => { const b = el("button", className, text); b.type = "button"; b.addEventListener("click", onClick); return b; };
+  const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
   const buttons = new Map();
   spots.forEach((s) => {
-    const b = el("button", "nx-spot", s.name);
-    b.type = "button"; b.lang = en ? "en" : "ar"; b.dir = en ? "ltr" : "rtl";
-    b.style.top = (s.y / 424 * 100) + "%"; b.style[s.side === "l" ? "left" : "right"] = "2.5%";
-    b.addEventListener("click", () => { current = s.id; draw(true); });
-    buttons.set(s.id, b); stage.append(b);
+    const b = press("nx-spot", s.name, () => choose(s.id));
+    b.lang = en ? "en" : "ar"; b.dir = en ? "ltr" : "rtl";
+    b.style.top = (s.y / 484 * 100) + "%"; b.style[s.side === "l" ? "left" : "right"] = "2.5%";
+    buttons.set(s.id, b); pic.append(b);
   });
   const child = ([x, y]) => figure === "child" ? [195 + (x - 195) * .8, 400 - (400 - y) * .8] : [x, y];
-  const NS = "http://www.w3.org/2000/svg";
   const drawLines = () => {
-    lines.replaceChildren(...spots.flatMap((s) => {
+    lines.replaceChildren(...(mode() !== "map" ? [] : spots).flatMap((s) => {
       const [x, y] = child(s.at), from = s.side === "l" ? 112 : 278, d = `M${from} ${s.y + 22}L${x.toFixed(1)} ${y.toFixed(1)}`;
-      return [["path", { d, stroke: "#fff", "stroke-width": 4.5, opacity: .75 }], ["path", { d, stroke: "#2f1b46", "stroke-width": 1.8 }], ["circle", { cx: x, cy: y, r: 4.5, fill: s.id === current ? "#ff6a1f" : "#fff", stroke: "#2f1b46", "stroke-width": 1.8 }]].map(([tag, attrs]) => {
-        const n = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v)); return n;
-      });
+      return [J.draw("path", { d, stroke: "#fff", "stroke-width": 4.5, opacity: .75 }), J.draw("path", { d, stroke: "#2f1b46", "stroke-width": 1.8 }), J.draw("circle", { cx: x, cy: y, r: 4.5, fill: s.id === current ? "#ff6a1f" : "#fff", stroke: "#2f1b46", "stroke-width": 1.8 })];
     }));
   };
+
+  /* ---------- joints: the arms open, every joint is a button, and each hand opens large ---------- */
+  const FEEL = J.FEEL.map(([k]) => k);
+  // the same joints while the arms are down (the first picture)
+  const REST = { shoulder: [150, 138], elbow: [131, 190], wrist: [121, 236], hip: [172, 246], knee: [171, 314], ankle: [172, 398], foot: [150, 421], hand: [121, 254] };
+  const old = store.get().notes.find((n) => n.id === "joint");
+  let marks = { ...(old?.marks || {}) }, active = [], saved = !!old, own = old?.seen || "", when = old?.since || "", written = "", undo = null, ui = null;
+  const auto = () => { const s = J.sentence(marks); return s && when ? s + " " + startWords[since.indexOf(when)] : s; };
+  const mode = () => /^#hand-[rl]$/.test(location.hash) ? location.hash.slice(1) : location.hash === "#joints" ? "joints" : "map";
+  const hash = (m) => m === "map" ? location.pathname + location.search : "#" + m;
+  const go = (m) => { history.pushState({ nx: (history.state?.nx || 0) + 1 }, "", hash(m)); show(true); };
+  const up = (m) => { if (history.state?.nx) history.back(); else { history.replaceState(null, "", hash(m)); show(true); } };
+  const choose = (id) => { current = id; if (id === "joint") go("joints"); else draw(true); };
+
+  const layer = el("div", "nx-joints"), handPic = J.draw("svg", { viewBox: "0 20 390 446", "aria-hidden": "true", class: "nx-hand" });
+  const chevron = J.draw("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", class: "nx-i" }, J.draw("path", { d: en ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7" }));
+  const back = press("nx-joint-back", "", () => up(mode() === "joints" ? "map" : "joints")), backText = el("span"); back.dir = en ? "ltr" : "rtl"; back.append(chevron, backText);
+  const palette = el("div", "nx-palette"), question = el("p"), feel = el("div", "nx-feel"); palette.dir = en ? "ltr" : "rtl";
+  question.id = "nx-feel-q"; question.tabIndex = -1; question.setAttribute("role", "status"); feel.setAttribute("role", "group"); feel.setAttribute("aria-labelledby", question.id);
+  J.FEEL.forEach(([k, name]) => { const b = press("", "", () => setFeel(k)); b.dataset.feel = k; b.append(J.icon(k), el("span", "", name)); feel.append(b); });
+  palette.append(question, feel);
+  const put = (node, x, y, top = 0) => { node.style.left = (x / 390 * 100) + "%"; node.style.top = ((y - top) / 446 * 100) + "%"; return node; };
+  const words = (f) => f ? J.FEEL.filter(([k]) => f.includes(k)).map(([, w]) => w).join(t("، ", ", ")) : t("بلا وصف بعد", "not described yet");
+  const paint = (b, name, f, on) => { b.replaceChildren(J.icon(f)); b.classList.toggle("is-marked", f !== undefined); b.classList.toggle("is-active", on); b.setAttribute("aria-pressed", String(f !== undefined)); b.setAttribute("aria-label", name + (f === undefined ? "" : t("، ", ", ") + words(f))); };
+  let dots = [], drawn = "";
+  const build = () => {
+    const m = mode(); if (drawn === m) return; drawn = m; dots = [];
+    layer.replaceChildren(); handPic.replaceChildren();
+    if (m === "map") return;
+    const side = m.slice(5), list = m === "joints" ? J.body : J.hands[side];
+    if (m === "joints") {
+      [["r", 58, t("يمينك", "Your right")], ["l", 332, t("يسارك", "Your left")]].forEach(([, x, w]) => { const tag = put(el("span", "nx-joint-side", w), x, 104); tag.dir = en ? "ltr" : "rtl"; layer.append(tag); });
+    } else handPic.append(J.handArt(side, "#d99b73", "#f6d6bd", { woman: "#4a2f73", hair: "#4a2f73", man: "#fffaf3" }[figure] || null));
+    ["r", "l"].forEach((s) => {
+      list.filter((j) => j.side === s).forEach((j) => { const b = put(press("nx-joint", "", () => touch(j.id)), j.x, j.y, m === "joints" ? 0 : 20); dots.push([b, () => paint(b, j.name, marks[j.id], active.includes(j.id))]); layer.append(b); });
+      if (m !== "joints") return;
+      const b = put(press("nx-joint is-hand", "", () => go("hand-" + s)), J.mirror(J.HAND_AT[0], s), J.HAND_AT[1] + 12), label = el("span", "", t("أصابع اليد", "Fingers")); label.dir = en ? "ltr" : "rtl";
+      dots.push([b, () => { const u = J.union(marks, s), n = J.hands[s].filter((j) => j.id in marks).length; b.replaceChildren(u === undefined ? J.draw("svg", { viewBox: "-18.5 -18.5 37 37", "aria-hidden": "true" }, J.draw("circle", { r: 16, fill: "#4a2f73", stroke: "#fff", "stroke-width": 2.5 }), J.draw("path", { d: "M-7 0H7M0 -7V7", stroke: "#fff", "stroke-width": 3, "stroke-linecap": "round" })) : J.icon(u), label); b.setAttribute("aria-label", J.handName(s) + t("، افتح صورة الأصابع", ", open the finger picture") + (n ? t("، مفاصل محددة: ", ", joints marked: ") + n : "")); }]);
+      layer.append(b);
+    });
+    if (m !== "joints") {
+      const all = put(press("nx-joint-all", t("كل الأصابع", "All fingers"), () => touchAll(side)), side === "r" ? 206 : 184, 374, 20); all.dir = en ? "ltr" : "rtl"; layer.append(all);
+      const pick = el("div", "nx-people"); pick.dir = en ? "ltr" : "rtl"; pick.setAttribute("role", "group"); pick.setAttribute("aria-label", t("اليد", "Hand"));
+      ["r", "l"].forEach((s) => { const b = press("", J.handName(s), () => { if (s === side) return; history.replaceState(history.state, "", hash("hand-" + s)); show(); layer.querySelector(`[data-side=${s}]`).focus({ preventScroll: true }); }); b.dataset.side = s; b.setAttribute("aria-pressed", String(s === side)); pick.append(b); });
+      layer.append(pick);
+    }
+    layer.prepend(back);
+  };
+  const drawDots = () => {
+    dots.forEach(([, f]) => f());
+    const f = active.length ? marks[active[0]] : undefined, short = (id) => mode().startsWith("hand") && J.known.get(id).short || J.nameOf(id), n = active.length;
+    question.textContent = !n ? (Object.keys(marks).length ? t("المس مفصلًا آخر، أو راجع الجملة في الأسفل.", "Touch another joint, or check the sentence below.") : t("المس كل مفصل لاحظت فيه تغيّرًا.", "Touch each joint where you noticed a change."))
+      : (n < 3 ? active.map(short).join(t(" و", " and ")) : n > 10 ? t(n + " مفصلًا", n + " joints") : t(n + " مفاصل", n + " joints")) + t(": بماذا تشعر؟", ": what do you feel?");
+    [...feel.children].forEach((b) => { b.disabled = !n; b.setAttribute("aria-pressed", String(!!f && f.includes(b.dataset.feel))); });
+  };
+  const changed = () => { undo = null; refresh(); };
+  // touch: choose. Touch an earlier joint: change its signs. Touch the open joint again: remove it.
+  const touch = (id) => {
+    if (id in marks) { if (active.includes(id)) { delete marks[id]; active = active.filter((x) => x !== id); } else active = [id]; }
+    else { if (active.length && marks[active[0]]) active = []; active.push(id); marks[id] = ""; }
+    changed();
+  };
+  const touchAll = (side) => {
+    const ids = J.hands[side].map((j) => j.id), left = ids.filter((id) => !(id in marks));
+    if (!left.length) { ids.forEach((id) => delete marks[id]); active = active.filter((id) => id in marks); }
+    else { if (active.length && marks[active[0]]) active = []; left.forEach((id) => { marks[id] = ""; active.push(id); }); }
+    changed();
+  };
+  const setFeel = (k) => { const f = marks[active[0]], next = FEEL.filter((x) => x === k ? !f.includes(k) : f.includes(x)).join(""); active.forEach((id) => { marks[id] = next; }); changed(); };
+  const fit = (f) => { f.style.height = "auto"; f.style.height = Math.max(84, f.scrollHeight + 4) + "px"; };
+  // put the new sentence in place of the old one, and never over the reader's own words
+  const write = (force) => {
+    const next = auto(), f = ui.field;
+    if (force || !f.value.trim()) f.value = next;
+    else if (written && f.value.includes(written)) f.value = f.value.replace(written, () => next).trim();
+    else if (!written && next !== written) f.value = next + " " + f.value;
+    ui.stale.hidden = !next || f.value.includes(next);
+    written = next; own = f.value; fit(f);
+  };
+  const save = () => {
+    const d = store.get(), at = d.notes.findIndex((n) => n.id === "joint"), empty = !Object.keys(marks).length && !own.trim();
+    if (empty) { d.notes = d.notes.filter((n) => n.id !== "joint"); saved = false; }
+    else { const n = { id: "joint", place: spots.find((s) => s.id === "joint").name, seen: own.trim(), since: when, marks }; if (at < 0) d.notes.push(n); else d.notes[at] = n; }
+    return store.set(d);
+  };
+  const refresh = (force) => {
+    drawDots(); if (!ui) return;
+    write(force);
+    if (saved && !save()) { saved = false; ui.fail(); }
+    ui.state();
+  };
+  const jointPanel = (s) => {
+    const guide = el("a", "nx-btn is-soft", t("اقرأ الدليل", "Read the guide")); guide.href = s.guide + suffix;
+    const ask = el("div", "nx-ask"), label = el("label", ""), field = el("textarea", "nx-field"); label.htmlFor = field.id = "nx-seen"; field.maxLength = 2400; field.rows = 2; field.value = own;
+    field.placeholder = t("المس مفصلًا في الصورة، وستُكتب الجملة هنا", "Touch a joint on the picture and the sentence appears here");
+    label.append(el("b", "", t("ماذا أسجّل؟", "What should I write down?")), " " + s.note);
+    const stale = el("p", "nx-stale"); stale.hidden = true; stale.append(t("تغيّرت العلامات على الصورة. ", "The signs on the picture have changed. "), press("", t("اكتب الجملة من جديد", "Write the sentence again"), () => { refresh(true); field.focus({ preventScroll: true }); }));
+    ask.append(label, field, stale);
+    const chips = el("div", "nx-chips"); chips.setAttribute("role", "group"); chips.setAttribute("aria-label", t("متى بدأ؟", "When did it start?"));
+    since.forEach((w) => chips.append(press("", w, () => { when = when === w ? "" : w; refresh(); })));
+    const status = el("p", "nx-saved"), actions = el("div", "nx-actions"), open = el("a", "nx-btn", t("افتح بطاقة موعدي", "Open my visit card")); status.setAttribute("role", "status"); open.href = "my-visit" + suffix;
+    const add = press("nx-btn", t("أضف إلى موعدي", "Add to my visit"), () => {
+      if (!Object.keys(marks).length && !own.trim()) { ui.say(t("المس مفصلًا في الصورة أولًا، أو اكتب ملاحظتك.", "Touch a joint on the picture first, or write your note.")); return; }
+      saved = save(); if (!saved) { ui.fail(); return; } ui.state(); open.focus({ preventScroll: true });
+    });
+    const clear = press("nx-joint-clear", "", () => {
+      if (undo) { ({ marks, own, when } = undo); undo = null; active = []; field.value = own; written = auto(); refresh(); return; }
+      const before = { marks, own, when }; marks = {}; active = []; when = ""; refresh(); undo = before; ui.state();
+    });
+    ui = {
+      field, stale, say: (m) => { status.hidden = false; status.textContent = m; }, fail: () => ui.say(t("لم تُحفظ الملاحظة. يمنع هذا المتصفح الحفظ.", "The note was not saved. This browser blocks saving.")),
+      state: () => {
+        [...chips.children].forEach((c) => c.setAttribute("aria-pressed", String(c.textContent === when)));
+        add.hidden = saved; open.hidden = !saved; status.hidden = !saved;
+        if (saved) status.textContent = t("الملاحظة وصورتها في بطاقة موعدك، وتتغيّر مع كل تعديل هنا.", "The note and its picture are on your visit card. They follow every change you make here.");
+        clear.hidden = !Object.keys(marks).length && !undo; clear.textContent = undo ? t("تراجع عن المسح", "Undo") : t("امسح العلامات", "Clear the signs");
+        buttons.get("joint").classList.toggle("has-note", saved);
+      }
+    };
+    field.addEventListener("input", () => { own = field.value; fit(field); ui.stale.hidden = true; if (saved) { if (!save()) ui.fail(); else ui.state(); } });
+    actions.append(add, open, guide);
+    panel.replaceChildren(el("h2", "", s.name), ask, chips, actions, status, clear, el("p", "", s.text), el("p", "nx-care", s.soon), el("p", "nx-quiet", t("هذا ليس تشخيصًا. قد تكون للعَرَض أسباب أخرى.", "This is not a diagnosis. A symptom can have other causes.")));
+    written = own.includes(auto()) ? auto() : ""; ui.state(); fit(field);
+  };
+  const show = (moved) => {
+    const m = mode(), on = m !== "map", was = drawn;
+    if (on) current = "joint"; else if (current === "joint") current = "";
+    build(); stage.classList.toggle("is-joints", on); stage.classList.toggle("is-hand", m.startsWith("hand"));
+    svg.setAttribute("viewBox", m === "map" ? "0 0 390 484" : "0 0 390 446"); svg.toggleAttribute("hidden", m.startsWith("hand"));
+    people.hidden = on; buttons.forEach((b) => { b.hidden = on; }); palette.hidden = !on; layer.hidden = !on;
+    if (m.startsWith("hand")) svg.after(handPic); else handPic.remove();
+    backText.textContent = m === "joints" ? t("كل الأماكن", "All places") : t("الجسم كله", "Whole body");
+    draw(false);
+    if (!moved || was === m) return;
+    if (on) question.focus({ preventScroll: true }); else buttons.get("joint").focus({ preventScroll: true });
+    stage.scrollIntoView({ block: matchMedia("(max-width:860px)").matches ? "start" : "nearest", behavior: calm() });
+  };
+  const drawMarks = () => {
+    const g = svg.querySelector("[data-marks]"); g.replaceChildren(); if (mode() !== "map") return;
+    const at = (key, side, f) => { const [x, y] = REST[key]; g.append(J.draw("g", { transform: `translate(${J.mirror(x, side)} ${y}) scale(.62)` }, ...J.icon(f).childNodes)); };
+    J.body.forEach((j) => { if (j.id in marks) at(j.key, j.side, marks[j.id]); });
+    ["r", "l"].forEach((s) => { const u = J.union(marks, s); if (u !== undefined) at("hand", s, u); });
+  };
+
   const draw = (moved) => {
-    const s = spots.find((x) => x.id === current), data = store.get(), saved = data.notes.find((n) => n.id === current);
+    const s = spots.find((x) => x.id === current), data = store.get(), note = data.notes.find((n) => n.id === current), m = mode();
     buttons.forEach((b, id) => { b.setAttribute("aria-pressed", String(id === current)); const has = data.notes.some((n) => n.id === id); b.classList.toggle("has-note", has); b.setAttribute("aria-label", spots.find((x) => x.id === id).name + (has ? t("، توجد ملاحظة محفوظة", ", note added") : "")); });
     svg.querySelectorAll("[data-hl]").forEach((g) => g.classList.toggle("on", g.dataset.hl === current));
     svg.querySelectorAll("[data-figure]").forEach((g) => g.toggleAttribute("hidden", !g.dataset.figure.split(" ").includes(figure)));
-    svg.querySelector("[data-figure-root]").setAttribute("transform", figure === "child" ? "translate(39 80) scale(.8)" : "");
-    drawLines();
+    svg.querySelector("[data-figure-root]").setAttribute("transform", figure === "child" && m === "map" ? "translate(39 80) scale(.8)" : "");
+    drawLines(); drawMarks();
+    if (m !== "map") { if (!ui) jointPanel(s); drawDots(); return; }
+    ui = null;
+    if (!s) {
+      const start = el("div", "nx-actions"); start.append(press("nx-btn", t("حدّد مفاصلك على الصورة", "Mark your joints on the picture"), () => choose("joint")));
+      panel.replaceChildren(el("h2", "", t("المس الصورة، أو اختر اسم المكان", "Touch the picture, or choose a place by name")), el("p", "", t("للمفاصل صورة خاصة: تلمس المفصل، وتختار ما تشعر به، فتُكتب الجملة لطبيبك.", "Joints have their own picture: touch a joint, choose what you feel, and the sentence for your doctor writes itself.")), start, el("p", "nx-quiet", t("تساعدك هذه الصفحة على التسجيل، ولا تشخّص المرض.", "This page helps you write things down. It does not diagnose.")));
+      return;
+    }
     const guide = el("a", "nx-btn is-soft", t("اقرأ الدليل", "Read the guide")); guide.href = s.guide + suffix;
-    const parts = [el("h2", "", s.name)];
+    const parts = [el("h2", "", s.name)], saved = note;
     if (s.urgent && s.stop) parts.push(el("p", "nx-urgent", s.urgent));
     parts.push(el("p", "", s.text));
     if (s.urgent) { const call = el("p", "nx-care"); if (!s.stop) call.append(s.urgent + " "); const tel = el("a", "", t("الإسعاف في الإمارات: 998", "Ambulance in the UAE: 998")); tel.href = "tel:998"; call.append(tel); parts.push(call); }
@@ -67,8 +217,22 @@
     });
     actions.append(add, guide); parts.push(actions, status, el("p", "nx-quiet", t("هذا ليس تشخيصًا. قد تكون للعَرَض أسباب أخرى.", "This is not a diagnosis. A symptom can have other causes.")));
     panel.replaceChildren(...parts);
-    if (moved && matchMedia("(max-width:860px)").matches) panel.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    if (moved && matchMedia("(max-width:860px)").matches) panel.scrollIntoView({ block: "nearest", behavior: calm() });
   };
-  document.querySelectorAll("[data-person]").forEach((b) => b.addEventListener("click", () => { figure = b.dataset.person; document.querySelectorAll("[data-person]").forEach((o) => o.setAttribute("aria-pressed", String(o === b))); draw(false); }));
-  draw(false);
+  people.querySelectorAll("[data-person]").forEach((b) => b.addEventListener("click", () => { figure = b.dataset.person; people.querySelectorAll("[data-person]").forEach((o) => o.setAttribute("aria-pressed", String(o === b))); draw(false); }));
+
+  // a touch on the drawing itself does the same as the name beside it; a joint opens the joint picture with that joint chosen
+  svg.addEventListener("click", (e) => {
+    if (mode() !== "map") return;
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()), s = figure === "child" ? .8 : 1, x = 195 + (p.x - 195) / s, y = figure === "child" ? (p.y - 80) / s : p.y;
+    const side = x < 195 ? "r" : "l", rx = side === "l" ? 390 - x : x, near = ([a, b], r) => Math.hypot(rx - a, y - b) <= r;
+    if (near(REST.hand, 17)) return choose("fingers");
+    const joint = ["shoulder", "elbow", "wrist", "knee", "ankle", "foot"].find((k) => near(REST[k], 15));
+    if (joint) { const id = joint + "-" + side; go("joints"); if (!(id in marks)) touch(id); return; }
+    const id = near([195, 85], 12) ? "mouth" : rx > 147 && y > 10 && y < 48 ? "brain" : rx > 147 && y >= 48 && y < 126 ? "skin" : rx > 146 && y >= 126 && y < 203 ? "chest" : rx > 140 && y >= 203 && y < 252 ? "kidney" : rx > 118 && y >= 126 && y < 390 ? "tired" : "";
+    if (id) choose(id);
+  });
+  stage.append(palette); pic.append(layer);
+  window.addEventListener("popstate", () => show(true));
+  show(false);
 })();
