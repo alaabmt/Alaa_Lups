@@ -21,9 +21,17 @@ The home page has a new design with a search box that understands everyday words
 - `na7n-comfort.js`: text size, night light and the listen button on every public page.
 - `na7n-notes.js`: the notes shared by `my-body`, `my-visit` and `uae-life`.
 - `na7n-joints.js`: the joints, their three signs, the sentence and the picture for the visit card. Used by `my-body` and `my-visit`.
-- `na7n-card-words.js`: the fixed English words of the visit card (times, ready questions, places, medicine names). Used by `my-visit`.
+- `na7n-card-words.js`: the ready sentences, and the fixed English words of the visit card (times, ready questions, places, medicine names). Used by `my-visit` and `my-body`.
 - `na7n-today.js`, `na7n-body.js`, `na7n-visit.js`, `na7n-learn.js`, `na7n-life.js`, `na7n-search.js`: one file for each page or function.
 - `fonts/`: Readex Pro, served from this site under the SIL Open Font Licence (`fonts/OFL.txt`).
+
+## Ready sentences
+
+- A touch writes the sentence into the field, and a second touch takes it out. The reader's own words are never changed. A text is read sentence by sentence, so a ready sentence the reader has edited counts as their own words.
+- They are in four places: the main change, the effect on the day (five names, one open at a time), how a medicine is taken, and six places of `my-body`.
+- They say what the reader feels or cannot do. They name no disease, and give no dose, count or score. Chest signs and fever have none on purpose, because they should not wait for a visit.
+- Four of them show a line at once: sadness or worry (support line 800 4673 and 999, as on `family`), a medicine that was stopped, a side effect, and kidney signs (as in our treatment, FAQ and kidney guides).
+- To add one, write it in both languages in `na7n-card-words.js`, without a full stop inside. When a field can hold more text, raise the limit in `na7n-notes.js` too, and change its version on every page that loads it. If not, another page cuts the text.
 
 ## Visit card in English
 

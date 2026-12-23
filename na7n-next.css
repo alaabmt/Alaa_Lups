@@ -229,6 +229,16 @@ html:has(.nx-body-stage) .site-header{position:relative!important}
 .nx-card section+section{border-top:1px solid #eee4f6}
 .nx-card h2{margin:0 0 10px;font-size:20px;line-height:1.5}
 .nx-rows{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.nx-ready{display:grid;gap:10px}
+.nx-ready [hidden]{display:none}
+.nx-ready:not(:has(>:not([hidden]))){display:none}
+.nx-ready-tabs button{background:#fff;box-shadow:inset 0 0 0 1.5px #b9a3d4}
+.nx-ready-tabs button[aria-expanded=true]{background:var(--nx-lilac)}
+.nx-visit textarea{min-height:52px;resize:none;overflow:auto}
+.nx-visit .nx-row .nx-ready{flex:1 0 100%;order:9}
+.nx-visit [data-meds] .nx-row{flex-wrap:wrap}
+.nx-visit [data-meds] .nx-row .nx-field{flex:1 1 0;width:0}
+@media(max-width:600px){.nx-visit [data-meds] .nx-row>button{order:1}.nx-visit [data-meds] .nx-row .nx-field+.nx-field{flex:1 0 100%;order:2}.nx-visit [data-meds] .nx-row+.nx-row{padding-top:12px;border-top:1px solid #eee4f6}}
 .nx-row{display:flex;gap:8px;align-items:center}
 .nx-row .nx-field{min-width:0}
 .nx-row>button,.nx-item>button{display:grid;place-items:center;flex:none;width:44px;height:44px;border:0;border-radius:50%;background:var(--nx-mist);color:var(--nx-ink);cursor:pointer}
