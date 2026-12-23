@@ -388,3 +388,6 @@ html.nx-night .nx-peek-next{filter:invert(1) hue-rotate(180deg)}
 .na7n-medical-status:not([data-verified=true]) h2{margin:0 0 2px;font-size:16px;line-height:1.6}
 .na7n-medical-status:not([data-verified=true]) p{margin:0;font-size:15px;line-height:1.6}
 @media(max-width:760px){.page-hero{padding-top:22px!important;padding-bottom:12px!important}.na7n-newly .na7n-learning-hero{padding-top:16px}}
+
+/* the admin design page: a wide table moves inside its own box on a phone */
+.admin-main>*{min-width:0}.admin-panel{overflow-x:auto}

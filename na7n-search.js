@@ -56,6 +56,40 @@
   const index = pages.map(([page, ar, english, aw, ew]) => ({ page, title: en ? english : ar, keys: new Set([...words(aw + " " + ar), ...words(ew + " " + english)].map(stem)) })).filter((p) => p.title);
   const life = /\b(suicid\w*|kill myself|end my life|want to die|hurt myself|self harm)\b|انتحار|انتحر|اقتل نفسي|اذي نفسي|انهي حياتي|اريد ان اموت|ابي اموت|ابغي اموت|ودي اموت/;
   const danger = /\b(chest|breath\w*|can.?t breathe|faint\w*|passed out|seizure\w*|convulsion\w*|confus\w*|stroke|unconscious|paraly\w*|slurred|can.?t speak|bleeding|blood clot|heart attack|choking)\b|(^| )(ال|ب|بال|و)?صدر(ي|ه|ها|ك|نا)?( |$)|تنفس|اتنفس|ضيق نفس|ضيقه نفس|نفسي ضيق|نفسي مقطوع|اختناق|مخنوق|اغماء|اغمي|اغما|غاب عن الوعي|تشنج|صرع|ارتباك|سكته|جلطه|شلل|نزيف|انزف|ذبحه|ما اقدر اتكلم|لا استطيع الكلام/;
+  /* More signs of an emergency. Every pattern in a row must be in the reader's words. The signs come from the guides on this site
+     and from the NHS emergency lists (stroke, headache, vision loss, stomach ache, anaphylaxis, heatstroke, baby movements).
+     This is a safety prompt, not triage. A clinician should review the list. No look-behind here: older iPhones cannot read it. */
+  const swell = /\b(swell\w*|swollen)\b|تورم|ورم|وارم/;
+  const signs = [
+    // Weak or numb on one side, or suddenly
+    [/\b(weak\w*|numb\w*|droop\w*)\b|ضعف|ضعيف|خدر|تنميل/, /\b(one|left|right|half) (side|arm|leg)\b|\b(side|half) of (my|the|his|her) (body|face)\b|\bface\b|\bsudden\w*|جهه|جانب|(^| )نصف? |فجاه|مفاجي|وجه|يمين|يسار|يمني|يسري|ايمن|ايسر/],
+    // Trouble speaking
+    [/\b(trouble|difficulty|problems?|hard|unable|cannot|can.?t)( with| in| to)? (my )?(speak|speaking|speech|talk|talking)\b(?! (to|with|about))|\bspeech (problems?|difficulty|trouble)\b|\bloss of speech\b|(صعوبه|مشكله|ثقل)( في)? (ال|ب|بال)?(كلام|نطق|لسان)(?! (مع|عن))|لساني ثقيل|كلامي (ثقيل|مو واضح|غير واضح)/],
+    [/\b(heat|sun).?stroke\b|ضربه (ال)?(شمس|حر)|ضربتني الشمس/],
+    // Blood when vomiting or coughing; black or bloody stool
+    [/\b(vomit\w*|throw\w* up|threw up|cough\w*|spit\w*)\b|تقي|(^| )(ال)?قي( |$)|استفر|ترجيع|سعال|(^| )[اي]?كح/, /\bblood\w*\b|(^| )(ال|ب|و)?دم( |$)/],
+    [/\b(stools?|poo|poop)\b|براز/, /\bblack\b|\bblood\w*\b|اسود|سودا|(^| )(ال|ب|و)?دم( |$)/],
+    // Swelling of the lips, tongue, throat or face; severe allergy
+    [/\b(swell\w*|swollen)\b|تورم|ورم|وارم|انتفاخ|منتفخ|انتفخ/, /\b(lips?|tongue|throat)\b|شفاه|شفايف|شفتي|شفتاي|(^| )(ال)?شفه|لسان|(^| )(ال|ب|بال)?حلق/],
+    [swell, /\bface\b|(^| )(ال|ب|بال)?وجه/],
+    [/\banaphyla\w*|\b(severe|serious) allerg\w*(?!.*\bsun)|صدمه تحسسيه|حساسيه (مفرطه|شديده)(?!.*(شمس|ضو))/],
+    // One leg that is swollen and painful
+    [/\b(swell\w*|swollen)\b|تورم|ورم|وارم|انتفاخ|منتفخ/, /\b(leg|calf)\b|(^| )(ال|ب|بال)?(ساق|رجل|قدم)(ي|ه|ها|ك)?( |$)/, /\b(one|left|right|pain\w*|hurts?|sudden\w*)\b|واحده|وحده|يمين|يسار|يمني|يسري|فجاه|مفاجي|[يت]ولم|(^| )(ال|ب)?الم( |$)|وجع|يعور|تعور/],
+    // Headache with a warning sign; sudden loss of sight
+    [/\bhead ?aches?\b|صداع/, /\b(vision|sight|blind\w*|sudden\w*|worst|weak\w*|numb\w*|stiff)\b|\b(can.?t|cannot) see\b|(^| )(ال|ب|بال)?(نظر|بصر|رويه)|زغلل|فجاه|مفاجي|اسوا|رقب/],
+    [/\b(sudden\w*|lost|loss|losing)\b.{0,24}\b(vision|sight|eyesight)\b|\b(vision|sight|eyesight)\b.{0,16}\b(sudden\w*|gone|lost)\b|\bsudden\w* blind\w*|\b(can.?t|cannot) see( anything)?$|(فقدان|فقدت|فقد|راح) (ال)?(نظر|بصر|رويه)ي?|(نظر|بصر|رويه).{0,14}(فجاه|مفاجي|راح)|عمي مفاجي|ما (اقدر )?اشوف( شي)?$/],
+    // No urine
+    [/\b(no|not|can.?t|cannot|stopped|unable|hardly|barely)( any| to| pass| passing| making)* (urine|urinate|urinating|pee|peeing)\b|(لا يوجد|ما في|مافي|ما فيه|انقطاع|انقطع|توقف|احتباس|ما ينزل|ما يطلع|لا ينزل) (ال)?بول|(ما|لا) (اقدر |استطيع |قادر )?(ان )?(ال|ا)?تبول|مو قادر اتبول|مب قادر اتبول/],
+    // Too much medicine taken
+    [/\boverdos\w*|\b(took|taken|swallowed)\b.{0,24}\b(too (many|much)|extra|double)\b.{0,24}\b(pills?|tablets?|medicines?|doses?|methotrexate|it)\b|\bmethotrexate\b.{0,20}\b(every day|daily|by mistake)\b|جرعه (زايده|مفرطه)|جرعات زايده|(اخذت|تناولت|بلعت|شربت) .{0,16}(حبوب|حبات|جرعه|جرعات|اقراص) .{0,10}(كثير|زياده|زايد|وايد)|ميثوتريكسات.{0,12}(كل يوم|يوميا|بالخطا|بالغلط)/],
+    // Pregnancy: baby moves less, or severe belly pain. Severe belly pain that starts suddenly
+    [/\b(baby|fetus|foetus)\b|جنين|بيبي/, /\b(not|isn.?t|stopped|less|doesn.?t|hasn.?t|no|reduced|fewer)\b.{0,12}\b(mov\w*|kick\w*)|(ما|لا|لم|مو|توقفت?|وقفت?|قله|قلت|خفت|ضعف) .{0,8}(تحرك|حرك)|حركه .{0,14}(توقفت|وقفت|قلت|اقل|خفت|خفيفه|ضعيفه)/],
+    [/\bpregnan\w*|\bsudden\w*|حامل|(^| )(ال|ب|بال)?حمل|فجاه|مفاجي/, /\b(severe|strong|upper)\b.{0,16}\b(belly|stomach|abdom\w*|tummy)\b|بطن.*(شديد|قوي|حاد)|(شديد|قوي|حاد).*بطن/],
+    // Stiff neck with fever, headache, rash or light pain
+    [/\bstiff neck\b|\bneck\b.{0,12}\bstiff|(تيبس|تصلب|متيبس).{0,10}رقب|رقب.{0,12}(تيبس|تصلب|متيبس)/, /\b(fever|temperature|head ?ache|light|rash)\b|حمي|حراره|سخونه|صداع|(^| )(ال)?ضو|طفح/]
+  ];
+  const calm = (s) => s.replace(/\bblood (tests?|pressure|sugar|work|results?)\b|\bswollen (glands?|lymph nodes?)\b|(فحص|فحوصات|تحليل|تحاليل|ضغط|سكر|فقر) (ال)?دم/g, " ");
+  const urgent = (raw) => danger.test(raw) || signs.some((row) => row.every((r) => r.test(calm(raw))));
   const el = (tag, className, text) => { const e = document.createElement(tag); if (className) e.className = className; if (text) e.textContent = text; return e; };
   const phone = (label, number) => { const a = el("a", "", label); a.href = "tel:" + number; return a; };
   const t = (ar, english) => en ? english : ar;
@@ -68,7 +102,7 @@
       p.append(t("حياتك مهمة. إذا كنت في خطر الآن، فلا تبقَ وحدك. ", "Your life matters. If you are in danger now, do not stay alone. "), phone(t("اتصل بالطوارئ 999", "Call emergency 999"), "999"), t(" أو اذهب إلى أقرب طوارئ. وللحديث مع مختص: ", " or go to the nearest emergency department. To talk to someone: "), phone(t("خط الدعم النفسي 800 4673", "Mental Support Line 800 4673"), "8004673"), t(" (قد تتغير ساعات العمل).", " (opening hours may change)."));
       results.append(p); return;
     }
-    if (danger.test(raw)) {
+    if (urgent(raw)) {
       const p = el("p", "nx-urgent"); p.setAttribute("role", "alert");
       p.append(t("قد يحتاج هذا إلى رعاية طبية عاجلة. إذا كان جديدًا أو شديدًا أو مفاجئًا، فاطلب المساعدة الآن ولا تنتظر موقعًا. ", "This can need urgent medical care. If it is new, severe or sudden, get help now. Do not wait for a website. "), phone(t("الإسعاف في الإمارات 998", "Ambulance in the UAE, 998"), "998"));
       results.append(p); return;
