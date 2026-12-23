@@ -12,8 +12,7 @@
     { id: "kidney", side: "r", y: 190, at: [220, 222], name: t("الكلى", "Kidneys"), text: t("قد لا تشعر بشيء في البداية. تحليل البول مهم، ولا يكفي الشعور الجيد وحده للاطمئنان.", "You may feel nothing at first. Urine tests matter: feeling well is not enough to be sure."), note: t("تاريخ آخر تحليل للبول. وهل لاحظت تورمًا في القدمين أو حول العينين، أو بولًا رغويًا يتكرر؟", "The date of your last urine test. Any swelling in the feet or around the eyes, or urine that is often foamy?"), guide: "kidneys" },
     { id: "joint", side: "r", y: 268, at: [220, 314], name: t("المفاصل", "Joints"), text: t("قد تتأثر مفاصل متعددة، وقد يكون التيبس أوضح عند الاستيقاظ. ولألم المفاصل أسباب كثيرة.", "Several joints may be affected, and stiffness may be clearer on waking. Joint pain has many causes."), note: t("تُكتب الجملة من الصورة، ويمكنك تعديلها. أضف مثلًا: كم يستمر التيبس صباحًا؟", "The picture writes this for you, and you can change it. You could add how long morning stiffness lasts."), soon: t("ألم شديد مفاجئ في مفصل، مع تورم أو سخونة فوقه أو حرارة في الجسم: اطلب رعاية طبية عاجلة، ولا تنتظر موعدك.", "Sudden, severe pain in a joint, with swelling, heat over it or a fever: get urgent medical care. Do not wait for your appointment."), guide: "symptoms" }
   ];
-  const since = [t("اليوم", "Today"), t("هذا الأسبوع", "This week"), t("منذ أسابيع", "For weeks"), t("منذ أشهر", "For months")];
-  const startWords = [t("بدأ اليوم.", "It started today."), t("بدأ هذا الأسبوع.", "It started this week."), t("بدأ منذ أسابيع.", "It has lasted for weeks."), t("بدأ منذ أشهر.", "It has lasted for months.")];
+  const since = window.na7nJoints.TIMES;
   const stage = document.querySelector(".nx-body-stage"), pic = stage.querySelector(".nx-body-pic"), svg = pic.querySelector("svg"), people = pic.querySelector(".nx-people"), panel = document.querySelector(".nx-panel"), lines = svg.querySelector("[data-lines]");
   const store = window.na7nNotes, J = window.na7nJoints;
   let current = "", figure = "woman";
@@ -41,7 +40,7 @@
   const REST = { shoulder: [150, 138], elbow: [131, 190], wrist: [121, 236], hip: [172, 246], knee: [171, 314], ankle: [172, 398], foot: [150, 421], hand: [121, 254] };
   const old = store.get().notes.find((n) => n.id === "joint");
   let marks = { ...(old?.marks || {}) }, active = [], saved = !!old, own = old?.seen || "", when = old?.since || "", written = "", undo = null, ui = null;
-  const auto = () => { const s = J.sentence(marks); return s && when ? s + " " + startWords[since.indexOf(when)] : s; };
+  const auto = () => { const s = J.sentence(marks); return s && when ? s + " " + J.STARTED[since.indexOf(when)] : s; };
   const mode = () => /^#hand-[rl]$/.test(location.hash) ? location.hash.slice(1) : location.hash === "#joints" ? "joints" : "map";
   const hash = (m) => m === "map" ? location.pathname + location.search : "#" + m;
   const go = (m) => { history.pushState({ nx: (history.state?.nx || 0) + 1 }, "", hash(m)); show(true); };
