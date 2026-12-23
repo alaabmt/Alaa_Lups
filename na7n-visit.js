@@ -1,0 +1,124 @@
+(() => {
+  "use strict";
+  const en = document.documentElement.lang === "en", t = (ar, english) => en ? english : ar;
+  const store = window.na7nNotes, $ = (s) => document.querySelector(s);
+  const el = (tag, className, text) => { const e = document.createElement(tag); if (className) e.className = className; if (text) e.textContent = text; return e; };
+  const button = (className, text, onClick) => { const b = el("button", className, text); b.type = "button"; b.addEventListener("click", onClick); return b; };
+  const cross = () => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), p = document.createElementNS("http://www.w3.org/2000/svg", "path"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); s.classList.add("nx-i"); p.setAttribute("d", "M6 6l12 12M18 6L6 18"); s.append(p); return s; };
+  const remove = (label, onClick) => { const b = button("", "", onClick); b.setAttribute("aria-label", label); b.title = label; b.append(cross()); return b; };
+  const times = [t("اليوم", "Today"), t("هذا الأسبوع", "This week"), t("منذ أسابيع", "For weeks"), t("منذ أشهر", "For months")];
+  const ideas = [
+    t("ما التفسير المحتمل لهذا التغيّر؟", "What could explain this change?"),
+    t("هل أحتاج إلى فحص أو تحليل؟", "Do I need an examination or a test?"),
+    t("ما الخيارات، وعلى ماذا اتفقنا؟", "What are the options, and what have we agreed?"),
+    t("ماذا سأراقب، ومتى نراجع النتيجة؟", "What should I watch for, and when do we review it?")
+  ];
+  let data = store.get();
+  const what = $("#nx-what"), effect = $("#nx-effect"), chips = $("[data-since]"), notes = $("[data-notes]"), meds = $("[data-meds]"), asks = $("[data-asks]"), own = $("[data-own]"), status = $("[data-status]"), keepBox = $("#nx-keep");
+  const say = (m) => { status.textContent = m; };
+  const save = () => { if (!store.set(data)) say(t("لا يستطيع هذا المتصفح حفظ البطاقة. اعرضها أو انسخها قبل إغلاق الصفحة.", "This browser cannot save the card. Show it or copy it before you close the page.")); };
+
+  const drawNotes = () => {
+    notes.replaceChildren(...data.notes.map((n) => {
+      const li = el("li", "nx-item"), body = el("div");
+      body.append(el("strong", "", n.place), document.createTextNode([n.seen, n.since].filter(Boolean).join(en ? ". " : "، ")));
+      li.append(body, remove(t("احذف ملاحظة: ", "Delete note: ") + n.place, () => { data.notes = data.notes.filter((x) => x.id !== n.id); save(); drawNotes(); }));
+      return li;
+    }));
+    notes.hidden = !data.notes.length;
+  };
+  const drawMeds = (focusLast) => {
+    const rows = data.medicines.length ? data.medicines : [{ name: "", how: "" }];
+    if (!data.medicines.length) data.medicines = rows;
+    meds.replaceChildren(...rows.map((m, i) => {
+      const li = el("li", "nx-row");
+      const field = (key, label, holder) => { const f = el("input", "nx-field"); f.type = "text"; f.maxLength = 120; f.value = m[key]; f.placeholder = holder; f.setAttribute("aria-label", label + " " + (i + 1)); f.autocomplete = "off"; f.addEventListener("input", () => { m[key] = f.value; save(); }); return f; };
+      li.append(field("name", t("اسم الدواء", "Medicine name"), t("اسم الدواء", "Medicine name")), field("how", t("كيف آخذه", "How I take it"), t("كما على العلبة", "As on the label")), remove(t("احذف الدواء ", "Delete medicine ") + (i + 1), () => { data.medicines.splice(i, 1); save(); drawMeds(); }));
+      return li;
+    }));
+    if (focusLast) meds.lastElementChild.querySelector("input").focus();
+  };
+  const drawAsks = () => {
+    const extra = data.questions.filter((q) => !ideas.includes(q));
+    asks.replaceChildren(...[...ideas, ...extra].map((q) => {
+      const li = el("li"), label = el("label", "nx-check"), box = el("input"); box.type = "checkbox"; box.checked = data.questions.includes(q);
+      box.addEventListener("change", () => { data.questions = box.checked ? [...data.questions, q] : data.questions.filter((x) => x !== q); save(); if (!ideas.includes(q)) drawAsks(); });
+      label.append(box, el("span", "", q)); li.append(label); return li;
+    }));
+  };
+  const addOwn = () => { const q = own.value.trim(); if (!q) { own.focus(); return; } if (!data.questions.includes(q)) data.questions.push(q); own.value = ""; save(); drawAsks(); own.focus(); };
+  const drawAll = () => {
+    what.value = data.change.what; effect.value = data.change.effect;
+    [...chips.children].forEach((c) => c.setAttribute("aria-pressed", String(c.textContent === data.change.since)));
+    drawNotes(); drawMeds(); drawAsks(); keepBox.checked = store.kept();
+  };
+  chips.append(...times.map((w) => button("", w, () => { data.change.since = data.change.since === w ? "" : w; save(); [...chips.children].forEach((c) => c.setAttribute("aria-pressed", String(c.textContent === data.change.since))); })));
+  what.addEventListener("input", () => { data.change.what = what.value; save(); });
+  effect.addEventListener("input", () => { data.change.effect = effect.value; save(); });
+  $("[data-add-med]").addEventListener("click", () => { data.medicines.push({ name: "", how: "" }); save(); drawMeds(true); });
+  $("[data-add-ask]").addEventListener("click", addOwn);
+  own.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); addOwn(); } });
+
+  /* ---------- the card the doctor reads ---------- */
+  const example = {
+    change: { what: t("إرهاق أكثر من السابق", "More tired than before"), since: t("منذ أسابيع", "For weeks"), effect: t("أوقفت المشي المسائي، وأنام بعد العمل مباشرة.", "I stopped my evening walk and sleep straight after work.") },
+    notes: [{ id: "joint", place: t("المفاصل", "Joints"), seen: t("تيبس في الأصابع صباحًا نحو ساعة", "Finger stiffness in the morning for about an hour"), since: t("هذا الأسبوع", "This week") }],
+    medicines: [{ name: t("هيدروكسي كلوروكين", "Hydroxychloroquine"), how: t("كما على العلبة", "As on the label") }, { name: t("فيتامين د", "Vitamin D"), how: t("كما على العلبة", "As on the label") }],
+    questions: [ideas[0], ideas[1], ideas[3]]
+  };
+  const sections = (d) => {
+    const out = [], change = [];
+    if (d.change.what) change.push(["strong", d.change.what]);
+    if (d.change.since) change.push(["p", t("متى بدأ: ", "Started: ") + d.change.since]);
+    if (d.change.effect) change.push(["p", t("أثره في يومي: ", "Effect on my day: ") + d.change.effect]);
+    if (change.length) out.push([t("أهم تغيّر منذ الزيارة السابقة", "Main change since the last visit"), change]);
+    if (d.notes.length) out.push([t("ما لاحظته", "What I noticed"), d.notes.map((n) => ["li", n.place + (n.seen ? ": " + n.seen : "") + (n.since ? " (" + n.since + ")" : "")])]);
+    const list = d.medicines.filter((m) => m.name.trim());
+    if (list.length) out.push([t("أدويتي الحالية", "My current medicines"), list.map((m) => ["li", m.name.trim() + (m.how.trim() ? ": " + m.how.trim() : "")])]);
+    if (d.questions.length) out.push([t("أسئلتي", "My questions"), d.questions.map((q) => ["oli", q])]);
+    return out;
+  };
+  const show = $(".nx-show"), card = $("[data-card]"), closeButton = $("[data-close]");
+  const foot = t("كتبها المريض بنفسه. لا تشخّص المرض ولا تغيّر خطة العلاج.", "Written by the patient. It does not diagnose and does not change the treatment plan.");
+  let back = null;
+  const open = (d, isExample) => {
+    const s = sections(d);
+    if (!s.length) { say(t("اكتب شيئًا واحدًا أولًا، ثم اعرض البطاقة.", "Write one thing first, then show the card.")); what.focus(); return; }
+    card.replaceChildren(...s.map(([title, rows]) => {
+      const part = el("section"); part.append(el("h2", "", title));
+      let list = null;
+      rows.forEach(([kind, text]) => { if (kind.endsWith("li")) { if (!list) { list = el(kind === "oli" ? "ol" : "ul"); part.append(list); } list.append(el("li", "", text)); } else { const p = el("p", "", ""); p.style.margin = "2px 0 0"; p.append(kind === "strong" ? el("strong", "", text) : text); part.append(p); } });
+      return part;
+    }), el("p", "nx-quiet", (isExample ? t("مثال فقط: هذه المعلومات خيالية. ", "Example only: this information is invented. ") : "") + foot));
+    back = document.activeElement; show.hidden = false; document.body.style.overflow = "hidden"; show.scrollTop = 0; closeButton.focus({ preventScroll: true });
+  };
+  const close = () => { show.hidden = true; document.body.style.overflow = ""; document.body.classList.remove("nx-printing"); back?.focus(); };
+  const print = () => { document.body.classList.add("nx-printing"); window.print(); };
+  $("[data-show]").addEventListener("click", () => open(data));
+  $("[data-example]").addEventListener("click", () => open(example, true));
+  closeButton.addEventListener("click", close);
+  $("[data-print]").addEventListener("click", print);
+  window.addEventListener("beforeprint", () => { if (!show.hidden) document.body.classList.add("nx-printing"); });
+  window.addEventListener("afterprint", () => document.body.classList.remove("nx-printing"));
+  show.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") close();
+    if (e.key === "Tab") { const f = [...show.querySelectorAll("button")], first = f[0], last = f[f.length - 1]; if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); } }
+  });
+  $("[data-copy]").addEventListener("click", async () => {
+    const s = sections(data);
+    if (!s.length) { say(t("اكتب شيئًا واحدًا أولًا، ثم انسخ البطاقة.", "Write one thing first, then copy the card.")); return; }
+    const text = s.map(([title, rows]) => title + "\n" + rows.map(([k, v]) => (k.endsWith("li") ? "- " : "") + v).join("\n")).join("\n\n") + "\n\n" + foot;
+    try { await navigator.clipboard.writeText(text); say(t("نُسخت البطاقة. الصقها حيث تريد.", "The card is copied. Paste it where you want.")); }
+    catch (_) { say(t("لم يسمح المتصفح بالنسخ. اعرض البطاقة ثم انسخها يدويًا.", "The browser did not allow copying. Show the card and copy it by hand.")); }
+  });
+  keepBox.addEventListener("change", () => {
+    const ok = store.keep(keepBox.checked);
+    if (!ok) keepBox.checked = false;
+    say(!ok ? t("لا يسمح هذا المتصفح بالحفظ على الجهاز.", "This browser does not allow saving on the device.") : keepBox.checked ? t("ستبقى البطاقة على هذا الجهاز حتى تمسحها.", "The card stays on this device until you delete it.") : t("لن تبقى البطاقة بعد إغلاق هذه الصفحة.", "The card will not stay after you close this page."));
+  });
+  const wipe = $("[data-wipe]"), sure = $("[data-sure]");
+  wipe.addEventListener("click", () => { sure.hidden = false; sure.querySelector("button").focus(); });
+  $("[data-wipe-no]").addEventListener("click", () => { sure.hidden = true; wipe.focus(); });
+  $("[data-wipe-yes]").addEventListener("click", () => { store.clear(); data = store.empty(); sure.hidden = true; drawAll(); say(t("مُسحت البطاقة من هذا الجهاز.", "The card is deleted from this device.")); wipe.focus(); });
+  drawAll();
+})();
