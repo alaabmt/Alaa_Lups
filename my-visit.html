@@ -17,7 +17,7 @@
 <meta property="og:image" content="https://na7nlupus.com/na7n-whatsapp-preview.png">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="na7n-navigation.css?v=20261011-6">
-<link rel="stylesheet" href="na7n-next.css?v=20261223-3">
+<link rel="stylesheet" href="na7n-next.css?v=20261223-4">
 <script src="na7n-comfort.js?v=20261223-1"></script>
 </head>
 <body>
@@ -27,8 +27,8 @@
 <div class="nx-wrap nx-visit-grid">
 <div class="nx-card">
 <section><h2>أهم تغيّر منذ الزيارة السابقة</h2>
-<div style="display:grid;gap:10px"><label class="nx-sr" for="nx-what">ما الذي تغيّر؟</label><input class="nx-field" id="nx-what" type="text" maxlength="160" autocomplete="off" placeholder="مثال: إرهاق أكثر من السابق">
-<label class="nx-sr" for="nx-effect">كيف أثّر في يومك؟</label><input class="nx-field" id="nx-effect" type="text" maxlength="200" autocomplete="off" placeholder="كيف أثّر في يومك؟">
+<div style="display:grid;gap:10px"><label class="nx-sr" for="nx-what">ما الذي تغيّر؟</label><textarea class="nx-field" id="nx-what" rows="1" maxlength="300" autocomplete="off" placeholder="المس جملة، أو اكتب بكلماتك"></textarea>
+<label for="nx-effect"><b>كيف أثّر في يومك؟</b></label><textarea class="nx-field" id="nx-effect" rows="1" maxlength="900" autocomplete="off" placeholder="المس جملة، أو اكتب بكلماتك"></textarea>
 <b id="nx-since">متى بدأ؟</b><div class="nx-chips" data-since role="group" aria-labelledby="nx-since"></div>
 <ul class="nx-rows" data-notes aria-label="ملاحظات من صورة الجسم" hidden></ul>
 <a class="nx-add" style="display:inline-flex;align-items:center" href="my-body.html">أضف من صورة الجسم</a></div></section>
@@ -38,7 +38,7 @@
 <div class="nx-side">
 <button class="nx-btn is-warm" type="button" data-show>اعرضها لطبيبي</button>
 <button class="nx-btn" type="button" data-show-en>اعرضها بالإنجليزية لطبيبي</button>
-<p class="nx-quiet">تظهر بالإنجليزية العناوين والأسئلة الجاهزة وعلامات المفاصل وأسماء الأدوية المعروفة. ما تكتبه بكلماتك يبقى بالعربية، ولا نترجمه.</p>
+<p class="nx-quiet">تظهر بالإنجليزية كل الجمل الجاهزة وعلامات المفاصل وأسماء الأدوية المعروفة. ما تكتبه بكلماتك يبقى بالعربية، ولا نترجمه.</p>
 <button class="nx-btn is-soft" type="button" data-copy>انسخ البطاقة</button>
 <button class="nx-btn is-soft" type="button" data-example>شاهد مثالًا مكتملًا</button>
 <p class="nx-quiet" role="status" data-status></p>
@@ -49,11 +49,11 @@
 <p class="nx-quiet">خذ معك أيضًا نتائج التحاليل وصور الطفح أو التورم. <a href="appointment.html" style="color:#4a2f73;text-decoration:underline">دليل التحضير للموعد</a></p>
 <p class="nx-care">أعراض شديدة أو مفاجئة؟ اطلب رعاية طبية عاجلة. في الإمارات، الإسعاف: <a href="tel:998">998</a></p>
 </div></div>
-<div style="padding-bottom:50px;background:#fffdfb"><section class="nx-sources"><h2>المصادر وحالة المراجعة</h2><ul><li><a href="appointment.html">دليل التحضير للموعد في نَحْنُ، وفيه المصادر</a></li></ul><p>آخر تحديث تحريري: ديسمبر 2026.</p><p>المراجعة الطبية الداخلية: بانتظار اعتماد طبيب مراجع.</p></section></div>
+<div style="padding-bottom:50px;background:#fffdfb"><section class="nx-sources"><h2>المصادر وحالة المراجعة</h2><ul><li><a href="appointment.html">دليل التحضير للموعد في نَحْنُ، وفيه المصادر</a></li><li><a href="treatment.html">دليل العلاج في نَحْنُ: الآثار الجانبية وإيقاف الدواء</a></li><li><a href="https://www.emiratesfoundation.ae/EF/hope">مؤسسة الإمارات: خط الدعم النفسي 800HOPE</a></li></ul><p>آخر تحديث تحريري: ديسمبر 2026.</p><p>المراجعة الطبية الداخلية: بانتظار اعتماد طبيب مراجع.</p></section></div>
 </main>
 <div class="nx-show nx-page" role="dialog" aria-modal="true" aria-label="بطاقة الموعد للطبيب" hidden><div class="nx-show-lang" role="group" aria-label="لغة البطاقة"><button type="button" data-card-lang="ar" aria-pressed="true">العربية</button><button type="button" data-card-lang="en" lang="en" aria-pressed="false">English</button></div><div class="nx-show-card" data-card></div><div class="nx-actions"><button class="nx-btn is-warm" type="button" data-close>عد إلى الكتابة</button><button class="nx-btn is-soft" type="button" data-print>اطبع أو احفظ PDF</button></div></div>
 <footer><div class="footer-brand"><strong>نَحْنُ | الذئبة</strong><span>مَعًا نَمْضِي لِحَيَاةٍ أَفْضَل</span></div><div class="footer-links"><a href="about-lupus.html">افهم الذئبة</a><a href="appointment.html">استعد لموعدك</a><a href="tools.html">أدوات للمريض</a><a href="faq.html">الأسئلة الشائعة</a><a href="about.html">عن نَحْنُ</a></div><p>محتوى تثقيفي لا يستبدل التقييم الطبي المباشر ولا نصيحة فريقك الطبي.</p></footer>
-<script src="na7n-notes.js?v=20261223-3"></script><script src="na7n-joints.js?v=20261223-3"></script><script src="na7n-card-words.js?v=20261223-3"></script><script src="na7n-visit.js?v=20261223-3"></script>
+<script src="na7n-notes.js?v=20261223-4"></script><script src="na7n-joints.js?v=20261223-4"></script><script src="na7n-card-words.js?v=20261223-4"></script><script src="na7n-visit.js?v=20261223-4"></script>
 <script src="na7n-navigation.js?v=20261223-1"></script>
 </body>
 </html>

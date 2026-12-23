@@ -199,23 +199,28 @@
     if (s.stop) { const row = el("div", "nx-actions"); row.append(guide); parts.push(row); panel.replaceChildren(...parts); return; }
     const ask = el("div", "nx-ask"), label = el("label", ""), strong = el("b", "", t("ماذا أسجّل؟", "What should I write down?"));
     label.htmlFor = "nx-seen"; label.append(strong, " " + s.note);
-    const field = el("textarea", "nx-field"); field.id = "nx-seen"; field.rows = 2; field.maxLength = 300; field.placeholder = t("اكتب بكلماتك، أو اتركها فارغة", "Use your own words, or leave it empty"); field.value = saved?.seen || "";
-    ask.append(label, field); parts.push(ask);
-    const chips = el("div", "nx-chips"); chips.setAttribute("role", "group"); chips.setAttribute("aria-label", t("متى بدأ؟", "When did it start?"));
-    let when = saved?.since || "";
-    since.forEach((w) => { const b = el("button", "", w); b.type = "button"; b.setAttribute("aria-pressed", String(w === when)); b.addEventListener("click", () => { when = when === w ? "" : w; [...chips.children].forEach((c) => c.setAttribute("aria-pressed", String(c.textContent === when))); }); chips.append(b); });
-    parts.push(chips);
-    const actions = el("div", "nx-actions"), add = el("button", "nx-btn", saved ? t("حدّث الملاحظة", "Update the note") : t("أضف إلى موعدي", "Add to my visit")); add.type = "button";
-    const status = el("p", "nx-saved"); status.setAttribute("role", "status"); status.hidden = !saved;
-    const sayDone = () => { const link = el("a", "", t("افتح بطاقة موعدي", "Open my visit card")); link.href = "my-visit" + suffix; status.replaceChildren(t("الملاحظة في بطاقة موعدك. ", "The note is on your visit card. "), link); status.hidden = false; };
-    if (saved) sayDone();
-    add.addEventListener("click", () => {
-      const d = store.get(); d.notes = d.notes.filter((n) => n.id !== s.id); d.notes.push({ id: s.id, place: s.name, seen: field.value.trim(), since: when });
-      if (!store.set(d)) { status.textContent = t("لم تُحفظ الملاحظة. يمنع هذا المتصفح الحفظ.", "The note was not saved. This browser blocks saving."); status.hidden = false; return; }
-      buttons.get(s.id).classList.add("has-note"); add.textContent = t("حدّث الملاحظة", "Update the note"); sayDone();
-    });
-    actions.append(add, guide); parts.push(actions, status, el("p", "nx-quiet", t("هذا ليس تشخيصًا. قد تكون للعَرَض أسباب أخرى.", "This is not a diagnosis. A symptom can have other causes.")));
-    panel.replaceChildren(...parts);
+    const field = el("textarea", "nx-field"); field.id = "nx-seen"; field.rows = 2; field.maxLength = 600; field.placeholder = t("المس جملة، أو اكتب بكلماتك", "Touch a sentence, or use your own words"); field.value = saved?.seen || "";
+    ask.append(label, field, window.na7nCardWords.ready(field, window.na7nCardWords.PLACE_SAYS[s.id], t("جمل جاهزة", "Ready sentences"))); parts.push(ask);
+    const began = el("b", "", t("متى بدأ؟", "When did it start?")), chips = el("div", "nx-chips"); began.id = "nx-began"; chips.setAttribute("role", "group"); chips.setAttribute("aria-labelledby", began.id);
+    let when = saved?.since || "", onCard = !!saved;
+    since.forEach((w) => chips.append(press("", w, () => { when = when === w ? "" : w; mark(); follow(); })));
+    const mark = () => [...chips.children].forEach((c) => c.setAttribute("aria-pressed", String(c.textContent === when)));
+    mark(); const time = el("div", "nx-ask"); time.append(began, chips); parts.push(time);
+    const status = el("p", "nx-saved"), actions = el("div", "nx-actions"), open = el("a", "nx-btn", t("افتح بطاقة موعدي", "Open my visit card")); status.setAttribute("role", "status"); open.href = "my-visit" + suffix;
+    // once the note is on the card, the card follows every change, as it does for the joints
+    const put = () => {
+      const d = store.get(), n = { id: s.id, place: s.name, seen: field.value.trim(), since: when }, k = d.notes.findIndex((x) => x.id === s.id);
+      if (k < 0) d.notes.push(n); else d.notes[k] = n;
+      onCard = store.set(d); state(); if (!onCard) { status.textContent = t("لم تُحفظ الملاحظة. يمنع هذا المتصفح الحفظ.", "The note was not saved. This browser blocks saving."); status.hidden = false; }
+      return onCard;
+    };
+    const follow = () => { if (onCard) put(); };
+    const add = press("nx-btn", t("أضف إلى موعدي", "Add to my visit"), () => { if (put()) { buttons.get(s.id).classList.add("has-note"); open.focus({ preventScroll: true }); } });
+    const state = () => { add.hidden = onCard; open.hidden = !onCard; status.hidden = !onCard; if (onCard) status.textContent = t("الملاحظة في بطاقة موعدك، وتتغيّر مع كل تعديل هنا.", "The note is on your visit card. It follows every change you make here."); };
+    const grow = () => { field.style.height = "auto"; field.style.height = Math.max(84, field.scrollHeight + 4) + "px"; };
+    field.addEventListener("input", () => { grow(); follow(); }); state();
+    actions.append(add, open, guide); parts.push(actions, status, el("p", "nx-quiet", t("هذا ليس تشخيصًا. قد تكون للعَرَض أسباب أخرى.", "This is not a diagnosis. A symptom can have other causes.")));
+    panel.replaceChildren(...parts); grow();
     if (moved && matchMedia("(max-width:860px)").matches) panel.scrollIntoView({ block: "nearest", behavior: calm() });
   };
   people.querySelectorAll("[data-person]").forEach((b) => b.addEventListener("click", () => { figure = b.dataset.person; people.querySelectorAll("[data-person]").forEach((o) => o.setAttribute("aria-pressed", String(o === b))); draw(false); }));

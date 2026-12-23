@@ -14,7 +14,7 @@ window.na7nNotes = (() => {
   const get = () => {
     const d = read(sessionStorage) || (kept() ? read(localStorage) : null) || {};
     return {
-      change: { what: text(d.change?.what), since: text(d.change?.since), effect: text(d.change?.effect) },
+      change: { what: text(d.change?.what), since: text(d.change?.since), effect: text(d.change?.effect, 900) },
       notes: list(d.notes, (n) => ({ id: text(n?.id), place: text(n?.place), seen: text(n?.seen, 2400), since: text(n?.since), marks: joints(n?.marks) })),
       medicines: list(d.medicines, (m) => ({ name: text(m?.name), how: text(m?.how) })),
       questions: list(d.questions, (q) => text(q))
