@@ -2,7 +2,8 @@
    It only repeats what the reader chose. It gives no score and no meaning. Nothing is sent. */
 window.na7nJoints = (() => {
   "use strict";
-  const en = document.documentElement.lang === "en", t = (ar, english) => en ? english : ar;
+  const speak = (en) => {
+  const t = (ar, english) => en ? english : ar;
   const NS = "http://www.w3.org/2000/svg";
   const draw = (tag, attrs = {}, ...inside) => { const n = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v)); n.append(...inside); return n; };
 
@@ -18,6 +19,8 @@ window.na7nJoints = (() => {
     foot: [148, 424, t("القدم اليمنى", "right foot"), t("القدم اليسرى", "left foot"), t("القدمين", "both feet")]
   };
   const HAND_AT = [49, 250];
+  const TIMES = [t("اليوم", "Today"), t("هذا الأسبوع", "This week"), t("منذ أسابيع", "For weeks"), t("منذ أشهر", "For months")];
+  const STARTED = [t("بدأ اليوم.", "It started today."), t("بدأ هذا الأسبوع.", "It started this week."), t("بدأ منذ أسابيع.", "It has lasted for weeks."), t("بدأ منذ أشهر.", "It has lasted for months.")];
   const FINGERS = [t("الإبهام", "thumb"), t("السبابة", "index finger"), t("الوسطى", "middle finger"), t("البنصر", "ring finger"), t("الخنصر", "little finger")];
   const PARTS = [t("القاعدة", "base"), t("المنتصف", "middle joint"), t("قرب الظفر", "near the nail")];
   // the right hand seen from its back: finger root, tip, then its joints from the base to the nail
@@ -115,5 +118,8 @@ window.na7nJoints = (() => {
     box.append(key);
     return box;
   };
-  return { FEEL, known, body, hands, HAND_AT, mirror, nameOf, handName, sentence, union, icon, handArt, picture, draw };
+  return { FEEL, TIMES, STARTED, known, body, hands, HAND_AT, mirror, nameOf, handName, sentence, union, icon, handArt, picture, draw };
+  };
+  const arabic = speak(false), english = speak(true);
+  return { ...(document.documentElement.lang === "en" ? english : arabic), arabic, english };
 })();

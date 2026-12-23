@@ -6,13 +6,7 @@
   const button = (className, text, onClick) => { const b = el("button", className, text); b.type = "button"; b.addEventListener("click", onClick); return b; };
   const cross = () => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), p = document.createElementNS("http://www.w3.org/2000/svg", "path"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); s.classList.add("nx-i"); p.setAttribute("d", "M6 6l12 12M18 6L6 18"); s.append(p); return s; };
   const remove = (label, onClick) => { const b = button("", "", onClick); b.setAttribute("aria-label", label); b.title = label; b.append(cross()); return b; };
-  const times = [t("اليوم", "Today"), t("هذا الأسبوع", "This week"), t("منذ أسابيع", "For weeks"), t("منذ أشهر", "For months")];
-  const ideas = [
-    t("ما التفسير المحتمل لهذا التغيّر؟", "What could explain this change?"),
-    t("هل أحتاج إلى فحص أو تحليل؟", "Do I need an examination or a test?"),
-    t("ما الخيارات، وعلى ماذا اتفقنا؟", "What are the options, and what have we agreed?"),
-    t("ماذا سأراقب، ومتى نراجع النتيجة؟", "What should I watch for, and when do we review it?")
-  ];
+  const words = window.na7nCardWords, times = words.TIMES.map((w) => t(...w)), ideas = words.QUESTIONS.slice(0, 4).map((w) => t(...w));
   let data = store.get();
   const joints = window.na7nJoints, marked = (n) => n.marks && Object.keys(n.marks).length > 0;
   // the time is written once, even when the sentence already says it
@@ -71,48 +65,87 @@
     medicines: [{ name: t("هيدروكسي كلوروكوين", "Hydroxychloroquine"), how: t("كما على العلبة", "As on the label") }, { name: t("فيتامين د", "Vitamin D"), how: t("كما على العلبة", "As on the label") }],
     questions: [ideas[0], ideas[1], ideas[3]]
   };
-  const sections = (d) => {
+  /* The card is made of rows; a row is a list of pieces. { own } is what the reader wrote in Arabic: in the
+     English card it stays as written, in a frame, because a wrong translation could mislead the doctor. */
+  const time = (s) => words.TIMES.findIndex((w) => w.includes(s));
+  const english = (s) => words.phrase(s) || (words.isArabic(s) ? { own: s } : s);
+  const jointWords = (n) => {
+    const from = [joints.arabic, joints.english].find((j) => n.seen.includes(j.sentence(n.marks))), i = time(n.since);
+    if (!from && !words.isArabic(n.seen)) return [english(n.seen)];
+    const rest = from ? n.seen.replace(from.sentence(n.marks), "").replace(i < 0 ? "" : from.STARTED[i], "").trim() : n.seen.trim();
+    return [joints.english.sentence(n.marks) + (i < 0 ? "" : " " + joints.english.STARTED[i]), ...(rest ? [" ", english(rest)] : [])];
+  };
+  const noteRow = (n, inEnglish) => {
+    if (!inEnglish) return [n.place + (n.seen ? ": " + n.seen : "") + (when(n) ? " (" + when(n) + ")" : "")];
+    const place = words.PLACES[n.id] || english(n.place);
+    if (marked(n)) return [place, ": ", ...jointWords(n)];
+    return [place, ...(n.seen ? [": ", english(n.seen)] : []), ...(when(n) ? [" (", english(n.since), ")"] : [])];
+  };
+  const medicineRow = (m, inEnglish) => {
+    const name = m.name.trim(), how = m.how.trim();
+    if (!inEnglish) return [name + (how ? ": " + how : "")];
+    const known = words.isArabic(name) && words.medicine(name);
+    return [...(known ? [known, " ", { own: name }] : [english(name)]), ...(how ? [": ", english(how)] : [])];
+  };
+  const sections = (d, inEnglish = en) => {
+    const pick = (ar, e) => inEnglish ? e : ar, own = (s) => inEnglish ? english(s) : s;
     const out = [], change = [];
-    if (d.change.what) change.push(["strong", d.change.what]);
-    if (d.change.since) change.push(["p", t("متى بدأ: ", "Started: ") + d.change.since]);
-    if (d.change.effect) change.push(["p", t("أثره في يومي: ", "Effect on my day: ") + d.change.effect]);
-    if (change.length) out.push([t("أهم تغيّر منذ الزيارة السابقة", "Main change since the last visit"), change]);
-    if (d.notes.length) out.push([t("ما لاحظته", "What I noticed"), [...d.notes.map((n) => ["li", n.place + (n.seen ? ": " + n.seen : "") + (when(n) ? " (" + when(n) + ")" : "")]), ...d.notes.filter(marked).map((n) => ["picture", joints.picture(n.marks)])]]);
+    if (d.change.what) change.push(["strong", [own(d.change.what)]]);
+    if (d.change.since) change.push(["p", [pick("متى بدأ: ", "Started: "), own(d.change.since)]]);
+    if (d.change.effect) change.push(["p", [pick("أثره في يومي: ", "Effect on my day: "), own(d.change.effect)]]);
+    if (change.length) out.push([pick("أهم تغيّر منذ الزيارة السابقة", "Main change since the last visit"), change]);
+    if (d.notes.length) out.push([pick("ما لاحظته", "What I noticed"), [...d.notes.map((n) => ["li", noteRow(n, inEnglish)]), ...d.notes.filter(marked).map((n) => ["picture", (inEnglish ? joints.english : joints.arabic).picture(n.marks)])]]);
     const list = d.medicines.filter((m) => m.name.trim());
-    if (list.length) out.push([t("أدويتي الحالية", "My current medicines"), list.map((m) => ["li", m.name.trim() + (m.how.trim() ? ": " + m.how.trim() : "")])]);
-    if (d.questions.length) out.push([t("أسئلتي", "My questions"), d.questions.map((q) => ["oli", q])]);
+    if (list.length) out.push([pick("أدويتي الحالية", "My current medicines"), list.map((m) => ["li", medicineRow(m, inEnglish)])]);
+    if (d.questions.length) out.push([pick("أسئلتي", "My questions"), d.questions.map((q) => ["oli", [own(q)]])]);
     return out;
   };
-  const show = $(".nx-show"), card = $("[data-card]"), closeButton = $("[data-close]");
-  const foot = t("كتبها المريض بنفسه. لا تشخّص المرض ولا تغيّر خطة العلاج.", "Written by the patient. It does not diagnose and does not change the treatment plan.");
-  let back = null;
-  const open = (d, isExample) => {
-    const s = sections(d);
-    if (!s.length) { say(t("اكتب شيئًا واحدًا أولًا، ثم اعرض البطاقة.", "Write one thing first, then show the card.")); what.focus(); return; }
+  const piece = (x) => { if (typeof x === "string") return x; const s = el("span", "nx-own", x.own); s.lang = "ar"; s.dir = "rtl"; return s; };
+  const show = $(".nx-show"), card = $("[data-card]"), closeButton = $("[data-close]"), languages = [...document.querySelectorAll("[data-card-lang]")];
+  const footer = (e) => e ? "Written by the patient. It does not diagnose and does not change the treatment plan." : "كتبها المريض بنفسه. لا تشخّص المرض ولا تغيّر خطة العلاج.";
+  let back = null, shown = null;
+  const fill = (inEnglish) => {
+    const [d, isExample] = shown, s = sections(d, inEnglish), pick = (ar, e) => inEnglish ? e : ar;
+    card.lang = inEnglish ? "en" : "ar"; card.dir = inEnglish ? "ltr" : "rtl";
     card.replaceChildren(...s.map(([title, rows]) => {
       const part = el("section"); part.append(el("h2", "", title));
       let list = null;
-      rows.forEach(([kind, text]) => { if (kind === "picture") part.append(text); else if (kind.endsWith("li")) { if (!list) { list = el(kind === "oli" ? "ol" : "ul"); part.append(list); } list.append(el("li", "", text)); } else { const p = el("p", "", ""); p.style.margin = "2px 0 0"; p.append(kind === "strong" ? el("strong", "", text) : text); part.append(p); } });
+      rows.forEach(([kind, content]) => {
+        if (kind === "picture") { part.append(content); return; }
+        if (kind.endsWith("li")) { if (!list) { list = el(kind === "oli" ? "ol" : "ul"); part.append(list); } const li = el("li"); li.append(...content.map(piece)); list.append(li); return; }
+        const p = el("p"), inner = kind === "strong" ? el("strong") : p; p.style.margin = "2px 0 0"; inner.append(...content.map(piece)); if (inner !== p) p.append(inner); part.append(p);
+      });
       return part;
-    }), el("p", "nx-quiet", (isExample ? t("مثال فقط: هذه المعلومات خيالية. ", "Example only: this information is invented. ") : "") + foot));
+    }));
+    const foot = el("p", "nx-quiet", (isExample ? pick("مثال فقط: هذه المعلومات خيالية. ", "Example only: this information is invented. ") : "") + footer(inEnglish));
+    if (card.querySelector(".nx-own")) card.prepend(el("p", "nx-own-note", "Words in a frame are the patient’s own words in Arabic. They are not translated."));
+    card.append(foot);
+    languages.forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.cardLang === "en") === inEnglish)));
+  };
+  const open = (d, isExample, inEnglish = en) => {
+    if (!sections(d).length) { say(t("اكتب شيئًا واحدًا أولًا، ثم اعرض البطاقة.", "Write one thing first, then show the card.")); what.focus(); return; }
+    shown = [d, isExample]; fill(inEnglish);
     back = document.activeElement; show.hidden = false; document.body.style.overflow = "hidden"; show.scrollTop = 0; closeButton.focus({ preventScroll: true });
   };
+  languages.forEach((b) => b.addEventListener("click", () => { fill(b.dataset.cardLang === "en"); show.scrollTop = 0; }));
   const close = () => { show.hidden = true; document.body.style.overflow = ""; document.body.classList.remove("nx-printing"); back?.focus(); };
   const print = () => { document.body.classList.add("nx-printing"); window.print(); };
   $("[data-show]").addEventListener("click", () => open(data));
   $("[data-example]").addEventListener("click", () => open(example, true));
+  $("[data-show-en]")?.addEventListener("click", () => open(data, false, true));
   closeButton.addEventListener("click", close);
   $("[data-print]").addEventListener("click", print);
   window.addEventListener("beforeprint", () => { if (!show.hidden) document.body.classList.add("nx-printing"); });
   window.addEventListener("afterprint", () => document.body.classList.remove("nx-printing"));
-  show.addEventListener("keydown", (e) => {
+  document.addEventListener("keydown", (e) => {
+    if (show.hidden) return;
     if (e.key === "Escape") close();
-    if (e.key === "Tab") { const f = [...show.querySelectorAll("button")], first = f[0], last = f[f.length - 1]; if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); } }
+    if (e.key === "Tab") { const f = [...show.querySelectorAll("button")], first = f[0], last = f[f.length - 1]; if (!show.contains(document.activeElement)) { e.preventDefault(); first.focus(); } else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); } }
   });
   $("[data-copy]").addEventListener("click", async () => {
     const s = sections(data);
     if (!s.length) { say(t("اكتب شيئًا واحدًا أولًا، ثم انسخ البطاقة.", "Write one thing first, then copy the card.")); return; }
-    const text = s.map(([title, rows]) => title + "\n" + rows.filter(([k]) => k !== "picture").map(([k, v]) => (k.endsWith("li") ? "- " : "") + v).join("\n")).join("\n\n") + "\n\n" + foot;
+    const text = s.map(([title, rows]) => title + "\n" + rows.filter(([k]) => k !== "picture").map(([k, v]) => (k.endsWith("li") ? "- " : "") + v.map((x) => x.own || x).join("")).join("\n")).join("\n\n") + "\n\n" + footer(en);
     try { await navigator.clipboard.writeText(text); say(t("نُسخت البطاقة. الصقها حيث تريد.", "The card is copied. Paste it where you want.")); }
     catch (_) { say(t("لم يسمح المتصفح بالنسخ. اعرض البطاقة ثم انسخها يدويًا.", "The browser did not allow copying. Show the card and copy it by hand.")); }
   });

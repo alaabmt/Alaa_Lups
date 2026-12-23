@@ -245,6 +245,12 @@ html:has(.nx-body-stage) .site-header{position:relative!important}
 .nx-show[hidden]{display:none}
 .nx-show-card{width:min(760px,100%);margin:0 auto;border-radius:30px;background:#fff;color:var(--nx-ink);overflow:hidden;font-size:21px;line-height:1.6}
 .nx-show-card section{padding:20px 26px}
+.nx-show-card{text-align:start}
+.nx-own{display:inline-block;max-width:100%;padding:0 9px;border:1.5px dashed #7b5ea6;border-radius:10px;background:#fff;font-weight:500;text-align:start}
+.nx-own-note{margin:0;padding:12px 26px;border-bottom:1px solid #eee4f6;font-size:16px;line-height:1.5}
+.nx-show-lang{display:flex;gap:4px;width:max-content;margin:0 auto 12px;padding:4px;border-radius:26px;background:#fff}
+.nx-show-lang button{min-height:44px;padding:4px 20px;border:0;border-radius:22px;background:transparent;color:var(--nx-ink);font-size:17px;font-weight:600;cursor:pointer}
+.nx-show-lang button[aria-pressed=true]{background:var(--nx-plum);color:#fff}
 .nx-show-card section:first-child{background:var(--nx-peach)}
 .nx-show-card h2{margin:0 0 4px;font-size:18px;line-height:1.5;font-weight:600;color:var(--nx-violet)}
 .nx-show-card section:first-child h2{color:#7a3d1c}
@@ -255,7 +261,7 @@ html:has(.nx-body-stage) .site-header{position:relative!important}
 .nx-show .nx-actions{width:min(760px,100%);margin:14px auto 0}
 .nx-show .nx-actions .nx-btn{flex:1 1 160px}
 @media(max-width:860px){.nx-visit-grid{grid-template-columns:minmax(0,1fr)}.nx-card section{padding:18px 16px}.nx-show{padding:12px}.nx-show-card section{padding:16px 20px}}
-@media print{body.nx-printing>*:not(.nx-show){display:none!important}body.nx-printing .nx-show{position:static;background:#fff;padding:0}body.nx-printing .nx-show .nx-actions{display:none}body.nx-printing .nx-show-card{width:100%}}
+@media print{body.nx-printing>*:not(.nx-show){display:none!important}body.nx-printing .nx-show{position:static;background:#fff;padding:0}body.nx-printing .nx-show .nx-actions,body.nx-printing .nx-show-lang{display:none}body.nx-printing .nx-show-card{width:100%}}
 
 /* ---------- picture lessons ---------- */
 .nx-picker{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:20px}

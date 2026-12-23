@@ -21,8 +21,17 @@ The home page has a new design with a search box that understands everyday words
 - `na7n-comfort.js`: text size, night light and the listen button on every public page.
 - `na7n-notes.js`: the notes shared by `my-body`, `my-visit` and `uae-life`.
 - `na7n-joints.js`: the joints, their three signs, the sentence and the picture for the visit card. Used by `my-body` and `my-visit`.
+- `na7n-card-words.js`: the fixed English words of the visit card (times, ready questions, places, medicine names). Used by `my-visit`.
 - `na7n-today.js`, `na7n-body.js`, `na7n-visit.js`, `na7n-learn.js`, `na7n-life.js`, `na7n-search.js`: one file for each page or function.
 - `fonts/`: Readex Pro, served from this site under the SIL Open Font Licence (`fonts/OFL.txt`).
+
+## Visit card in English
+
+- The Arabic visit card has a second button, "اعرضها بالإنجليزية لطبيبي", and the open card has an Arabic/English switch.
+- Nothing is translated by a machine and nothing is sent. English comes only from fixed words: titles, times, ready questions, body places, the joint sentence and picture, and exact medicine names.
+- The reader's own words stay in Arabic, inside a frame, and the card says so at the top. A wrong translation could mislead the doctor.
+- A medicine gets its English name only when the line is the name alone, or the name with a number and "mg". The Arabic stays beside it. A line such as "I stopped methotrexate" stays in Arabic only.
+- When a ready question changes in `my-visit` or `uae-life`, change it in `na7n-card-words.js` too. The medicine names wait for the doctors' review.
 
 ## Joint picture
 
