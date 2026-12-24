@@ -54,6 +54,80 @@ window.na7nCardWords = (() => {
     ["هل أحتاج إلى طبيب كلى؟", "Do I need a kidney doctor?"],
     ["متى أتصل بكم قبل الموعد؟", "When should I call you before my visit?"]
   ];
+  // the questions of the other guides (skin-sun, symptoms, about-lupus, faq, treatment); some of them are in the lists above
+  const GUIDES = [
+    ["هل جلدي حساس للشمس بسبب الذئبة؟", "Is my skin sensitive to the sun because of lupus?"],
+    ["ما الحماية من الشمس التي تناسب حالتي؟", "How much sun protection is right for me?"],
+    ["أي واقٍ شمسي يناسب جلدي؟", "Which sunscreen suits my skin?"],
+    ["هل أحتاج إلى ملابس خاصة للحماية من الشمس؟", "Do I need special clothes for sun protection?"],
+    ["هل هذا الطفح من الذئبة أم له سبب آخر؟", "Is this rash from lupus, or does it have another cause?"],
+    ["ما سبب تساقط شعري، وهل سينمو من جديد؟", "Why is my hair falling out, and will it grow back?"],
+    ["هل قروح الفم أو الأنف عندي من الذئبة؟", "Are the sores in my mouth or nose from lupus?"],
+    ["هل تغيّر لون جلدي أثر قديم أم التهاب جديد؟", "Is the change in my skin colour an old mark or new inflammation?"],
+    ["ماذا ترى في صور الطفح التي معي؟", "What do you see in the photos of my rash?"],
+    ["هل أحتاج إلى فحص عينة صغيرة من الجلد؟", "Do I need a test of a small piece of skin?"],
+    ["هل أحتاج إلى حماية من الضوء داخل البيت أو العمل؟", "Do I need protection from light at home or at work?"],
+    ["هل يزيد أحد أدويتي حساسية جلدي للشمس؟", "Does one of my medicines make my skin more sensitive to the sun?"],
+    ["هل يمكن أن يترك هذا الطفح ندبة إذا تأخر العلاج؟", "Can this rash leave a scar if treatment comes late?"],
+    ["ما العلاج المناسب لجلدي، ومتى نرى النتيجة؟", "Which treatment is right for my skin, and when will we see a result?"],
+    ["هل أحتاج إلى طبيب جلدية؟", "Do I need a skin doctor?"],
+    ["ماذا أفعل إذا عاد الطفح قبل موعدي؟", "What do I do if the rash comes back before my visit?"],
+    ["هل أحتاج إلى فحص فيتامين د لأنني أتجنب الشمس؟", "Do I need a vitamin D test because I avoid the sun?"],
+    ["ما سبب تعبي، وهل أحتاج إلى فحص؟", "What causes my tiredness, and do I need a test?"],
+    ["هل في مفاصلي التهاب، أم للألم سبب آخر؟", "Is there inflammation in my joints, or does the pain have another cause?"],
+    ["هل يحتاج تغيّر لون أصابعي إلى فحص أو علاج؟", "Does the colour change in my fingers need a test or treatment?"],
+    ["عند أي درجة حرارة أتصل بكم، وعلى أي رقم؟", "At what temperature should I call you, and on which number?"],
+    ["هل الصداع أو النسيان عندي من الذئبة أم من سبب آخر؟", "Are my headaches or forgetting from lupus or from another cause?"],
+    ["أي ألم في الصدر يحتاج إلى الإسعاف، وأي ألم أتصل بكم بسببه؟", "Which chest pain needs an ambulance, and which one should I call you about?"],
+    ["هل خطر الجلطات عندي أعلى من المعتاد؟", "Is my risk of blood clots higher than usual?"],
+    ["من أتصل به خارج وقت العيادة؟", "Whom do I call outside clinic hours?"],
+    ["ما الأعراض التي أراقبها في البيت؟", "Which symptoms should I watch at home?"],
+    ["هل هذه نوبة، أم للعرض سبب آخر؟", "Is this a flare, or does the symptom have another cause?"],
+    ["ما العلامات الأولى لنوبة الذئبة عندي؟", "What are the first signs of a flare in my case?"],
+    ["ماذا أفعل في البيت إذا عاد هذا العرض؟", "What do I do at home if this symptom comes back?"],
+    ["كيف تؤثر الذئبة في جهاز المناعة عندي؟", "How does lupus affect my immune system?"],
+    ["هل المرض نشط عندي الآن؟", "Is the disease active in my body now?"],
+    ["ما الذي قد يزيد نشاط المرض عندي؟", "What can make the disease more active in my case?"],
+    ["كيف أشرح الذئبة لعائلتي؟", "How can I explain lupus to my family?"],
+    ["هل يحتاج أحد من عائلتي إلى فحص؟", "Does anyone in my family need a test?"],
+    ["أي أجزاء من جسمي تأثرت بالذئبة؟", "Which parts of my body are affected by lupus?"],
+    ["هل أحتاج إلى فحص للقلب أو الرئتين؟", "Do I need a test of my heart or lungs?"],
+    ["ما الأعضاء التي نتابعها عندي، وكيف؟", "Which organs do we follow in my case, and how?"],
+    ["على ماذا اعتمد تشخيصي؟", "What is my diagnosis based on?"],
+    ["ما خطتنا للوصول إلى الهدوء؟", "What is our plan to reach a calm time?"],
+    ["متى موعدي القادم، وما التحاليل قبله؟", "When is my next visit, and which lab tests come before it?"],
+    ["ما نوع الذئبة عندي؟", "Which type of lupus do I have?"],
+    ["ما أهم شيء أفعله الآن؟", "What is the most important thing for me to do now?"],
+    ["كيف نعرف أن العلاج يعمل عندي؟", "How will we know that my treatment works?"],
+    ["هل أستطيع أن أعمل وأسافر وأصوم؟", "Can I work, travel and fast?"],
+    ["بمن أتصل إذا تغيّر شيء؟", "Whom do I call if something changes?"],
+    ["إلى متى أحتاج إلى كل دواء؟", "How long do I need each medicine?"],
+    ["متى موعد فحص العين؟", "When is my eye check?"],
+    ["ما خطتنا لتقليل الكورتيزون؟", "What is our plan to lower the cortisone?"],
+    ["ما الآثار الجانبية التي أتصل بكم بسببها؟", "Which side effects should I call you about?"],
+    ["ما أهم شيء نتفق عليه اليوم؟", "What is the most important thing to agree on today?"],
+    ["هل أشرح لك الخطة بكلماتي لنتأكد أنني فهمتها؟", "Can I explain the plan in my own words, so we can see that I understood it?"],
+    ["هل يوجد طعام أو مكمل يجب أن أتجنبه؟", "Is there a food or supplement that I should avoid?"],
+    ["ما الرياضة المناسبة لي الآن؟", "Which sport is right for me now?"],
+    ["هل الوقت مناسب للحمل الآن؟", "Is now a good time for a pregnancy?"],
+    ["أي أدويتي مناسب في الحمل، وأيها يجب أن يتغيّر؟", "Which of my medicines are right for pregnancy, and which must change?"],
+    ["ما أهم شيء أفعله قبل الموعد القادم؟", "What is the most important thing for me to do before the next visit?"],
+    ["ما هدف العلاج عندي، ومتى نتوقع أن نرى فائدة؟", "What is the goal of my treatment, and when do we expect to see a benefit?"],
+    ["ما البدائل، وماذا يحدث إذا لم أبدأ هذا الدواء؟", "What are the other choices, and what happens if I do not start this medicine?"],
+    ["ما المسكّن الآمن لي؟", "Which pain medicine is safe for me?"],
+    ["لماذا اخترنا هذا الدواء لي؟", "Why did we choose this medicine for me?"],
+    ["هل يناسبني دواء بيولوجي، ولماذا؟", "Is a biologic medicine right for me, and why?"],
+    ["متى نستطيع أن نقلل الأدوية بأمان؟", "When can we safely take fewer medicines?"],
+    ["ماذا أفعل إذا نسيت جرعة من كل دواء؟", "What do I do if I miss a dose of each medicine?"],
+    ["ما التحاليل التي أحتاج إليها مع أدويتي، ومتى؟", "Which lab tests do I need with my medicines, and when?"],
+    ["ما اللقاحات التي أحتاج إليها، ومتى؟", "Which vaccines do I need, and when?"],
+    ["ما اليوم والجرعة الصحيحان لميثوتريكسات؟", "What are the right day and dose for my methotrexate?"],
+    ["هل يناسب هذا الدواء بقية أدويتي؟", "Does this medicine go with my other medicines?"],
+    ["ما هدف هذا الدواء عندي؟", "What is the goal of this medicine for me?"],
+    ["إذا لم يعمل الدواء، فما الخطوة التالية؟", "If the medicine does not work, what is the next step?"],
+    ["كيف آخذ أدويتي في رمضان أو في السفر؟", "How do I take my medicines in Ramadan or when I travel?"],
+    ["بمن أتصل إذا أزعجني الدواء؟", "Whom do I call if the medicine bothers me?"]
+  ];
   /* Ready sentences: [Arabic, English, what to tell the reader at once]. They say what the reader feels or cannot do.
      They name no disease, give no dose and no score. Chest signs and fever have none on purpose: they should not wait for a visit. */
   const TELL = {
@@ -84,7 +158,7 @@ window.na7nCardWords = (() => {
   const OPPOSITE = [["لا تغيّر مهم", "*"], ["القرحة تؤلمني", "القرحة لا تؤلمني"], ["تساعدني الراحة", "لا تساعدني الراحة"], ["كما على العلبة", "أوقفته"]];
   // these can start at different times, so each can carry its own time: "a new rash, since today."
   const TIMED = new Set([...CHANGES.slice(0, 4), ...PLACE_SAYS.brain, PLACE_SAYS.skin[0], PLACE_SAYS.skin[2], ...PLACE_SAYS.kidney].map(([ar]) => ar)), TIMELESS = CHANGES[4];
-  const PHRASES = [...TIMES, ...QUESTIONS, ...LABS, ...KIDNEYS, ...CHANGES, ...DAY.flatMap(([, says]) => says), ...TAKING, ...Object.values(PLACE_SAYS).flat()];
+  const PHRASES = [...TIMES, ...QUESTIONS, ...LABS, ...KIDNEYS, ...GUIDES, ...CHANGES, ...DAY.flatMap(([, says]) => says), ...TAKING, ...Object.values(PLACE_SAYS).flat()];
   const PLACES = { brain: "Head and memory", mouth: "Mouth and nose", fingers: "Finger colour", tired: "Tiredness", skin: "Skin and hair", chest: "Chest", kidney: "Kidneys", joint: "Joints" };
   const MEDICINES = [
     ["هيدروكسي كلوروكوين", "Hydroxychloroquine"], ["هيدروكسي كلوروكين", "Hydroxychloroquine"], ["هيدروكسيكلوروكوين", "Hydroxychloroquine"], ["هيدروكسيكلوروكين", "Hydroxychloroquine"],
@@ -197,5 +271,5 @@ window.na7nCardWords = (() => {
     };
     watch(field, paint); return box;
   };
-  return { TIMES, AFTER, TIMED, parts, when, QUESTIONS, CHANGES, DAY, TAKING, PLACE_SAYS, LABS, KIDNEYS, PHRASES, PLACES, MEDICINES, isArabic, phrase, medicine, sentences, bare, has, ready, groups };
+  return { TIMES, AFTER, TIMED, parts, when, QUESTIONS, CHANGES, DAY, TAKING, PLACE_SAYS, LABS, KIDNEYS, GUIDES, PHRASES, PLACES, MEDICINES, isArabic, phrase, medicine, sentences, bare, has, ready, groups };
 })();

@@ -6,14 +6,14 @@
   if (!input || !results) return;
   // [page, Arabic title, English title, Arabic words, English words]. "@" marks a page that exists only in Arabic.
   const pages = [
-    ["about-lupus", "ما هي الذئبة؟", "What is lupus?", "ذئبه ذئبي حمراء مرض مناعه مناعي معدي عدوي ينتقل وراثي وراثه سبب لماذا يعني شنو وش", "lupus what sle disease immune autoimmune contagious catch cause why inherited genes"],
+    ["about-lupus", "ما هي الذئبة؟", "What is lupus?", "ذئبه ذئبي حمراء مرض مناعه مناعي معدي عدوي ينتقل وراثي وراثه سبب لماذا يعني شنو وش نوبه هبه انتكاسه هدوء خمول نشط نشاط انواع sle", "lupus what sle disease immune autoimmune contagious catch cause why inherited genes flare flares remission active type types"],
     ["newly-diagnosed", "شُخّصت حديثًا", "I have just been diagnosed", "تشخيص تشخصت شخصوني حديثا جديد بدايه خايف خائف خوف صدمه اول توني", "new newly diagnosed diagnosis just first start begin scared afraid shock"],
-    ["symptoms", "الأعراض: ماذا ألاحظ؟", "Symptoms: what to notice", "اعراض عرض علامات الم الام وجع يوجعني يعورني تورم ورم انتفاخ حراره حمي سخونه مفصل مفاصل متيبس تيبس تصلب ركبه ركب يد ايد يدي اصابع اصبع ازرق ابيض برد رينو صداع راس دوخه نسيان ذاكره تركيز كدمات", "symptom symptoms sign signs pain ache aching sore swelling swollen fever joint joints stiff stiffness knee hand hands finger fingers blue white cold raynaud headache dizzy memory forget fog bruise morning"],
+    ["symptoms", "الأعراض: ماذا ألاحظ؟", "Symptoms: what to notice", "اعراض عرض علامات الم الام وجع يوجعني يعورني تورم ورم انتفاخ حراره حمي سخونه مفصل مفاصل متيبس تيبس تصلب ركبه ركب يد ايد يدي اصابع اصبع ازرق ابيض برد رينو صداع راس دوخه نسيان ذاكره تركيز كدمات نوبه هبه انتكاسه قشعريره", "symptom symptoms sign signs pain ache aching sore swelling swollen fever joint joints stiff stiffness knee hand hands finger fingers blue white cold raynaud headache dizzy memory forget fog bruise morning flare flares chills"],
     ["my-body", "سجّل ما لاحظت على صورة الجسم", "Note it on the body picture", "الم وجع يوجعني يعورني اصابع يدي يد ركبه مفاصل متيبس تيبس تورم قرحه تقرح فم انف طفح تغير لاحظت اسجل جسم جسمي", "pain ache hand hands finger fingers joint joints stiff stiffness swelling swollen sore sores mouth nose rash change noticed body record"],
-    ["diagnosis-tests", "التشخيص والفحوصات", "Diagnosis and tests", "تحليل تحاليل فحص فحوصات نتيجه نتائج نتيجتي دم ana ايجابي سلبي dna اجسام مضاده مختبر تشخيص خزعه", "test tests result results blood ana dna positive negative antibody antibodies lab diagnosis biopsy"],
-    ["treatment", "العلاج وأنواع الأدوية", "Treatment and medicines", "علاج ادويه دواء دواي دوا ادويتي حبوب حبه جرعه جرعات اثار جانبيه ابره ابر اوقف توقف نسيت", "treatment medicine medicines drug drugs tablet tablets pill pills dose side effect effects injection stop missed forgot"],
+    ["diagnosis-tests", "التشخيص والفحوصات", "Diagnosis and tests", "تحليل تحاليل فحص فحوصات نتيجه نتائج نتيجتي دم ana ايجابي سلبي dna اجسام مضاده مختبر تشخيص خزعه متممه مكمل فقر هيموغلوبين هيموجلوبين صفايح كريات ترسيب التهاب روماتيزم c3 c4 dsdna anti sm ro la ssa ssb cbc esr crp egfr upcr فوسفوليبيد", "test tests result results blood ana dna positive negative antibody antibodies lab diagnosis biopsy c3 c4 complement dsdna anti sm ro la ssa ssb cbc esr crp egfr upcr anaemia anemia haemoglobin hemoglobin platelets antiphospholipid"],
+    ["treatment", "العلاج وأنواع الأدوية", "Treatment and medicines", "علاج ادويه دواء دواي دوا ادويتي حبوب حبه جرعه جرعات اثار جانبيه ابره ابر اوقف توقف نسيت مناعه مثبط مثبطات تداخل تطعيم لقاح لقاحات", "treatment medicine medicines drug drugs tablet tablets pill pills dose side effect effects injection stop missed forgot immunosuppressant interaction cortisone vaccine vaccines vaccination"],
     ["medicine-hydroxychloroquine", "دليل الهيدروكسي كلوروكوين", "Hydroxychloroquine guide", "هيدروكسي كلوروكوين كلوروكين بلاكونيل بلاكنيل عين عيون ملاريا", "hydroxychloroquine plaquenil eye eyes malaria"],
-    ["medicine-prednisone", "دليل الكورتيزون", "Steroid guide", "كورتيزون كورتزون بريدنيزون بريدنيزولون وزن سمنه وجهي منتفخ", "steroid steroids cortisone prednisone prednisolone weight moon face"],
+    ["medicine-prednisone", "دليل الكورتيزون", "Steroid guide", "كورتيزون كورتزون بريدنيزون بريدنيزولون وزن وزني سمنت سمنه وجهي منتفخ", "steroid steroids cortisone prednisone prednisolone weight moon face"],
     ["medicine-mycophenolate", "دليل الميكوفينولات", "Mycophenolate guide", "ميكوفينولات سيلسبت مايفورتك", "mycophenolate cellcept myfortic"],
     ["medicine-azathioprine", "دليل الأزاثيوبرين", "Azathioprine guide", "ازاثيوبرين ايموران", "azathioprine imuran"],
     ["medicine-methotrexate", "دليل الميثوتريكسات", "Methotrexate guide", "ميثوتريكسات ميثوتركسات", "methotrexate"],
@@ -21,10 +21,10 @@
     ["medicine-anifrolumab", "دليل الأنيفرولوماب", "Anifrolumab guide", "انيفرولوماب سافنيلو بيولوجي", "anifrolumab saphnelo biologic"],
     ["medicine-cyclophosphamide", "دليل السيكلوفوسفاميد", "Cyclophosphamide guide", "سيكلوفوسفاميد", "cyclophosphamide"],
     ["medicine-ibuprofen", "دليل المسكنات المضادة للالتهاب", "Anti-inflammatory painkillers guide", "ايبوبروفين بروفين مسكن مسكنات بنادول نابروكسين", "ibuprofen brufen painkiller painkillers nsaid naproxen advil"],
-    ["kidneys", "الكلى والذئبة", "Kidneys and lupus", "كلي كليه كلوي بول بولي رغوه رغوي بروتين زلال كرياتينين قدمين رجلي تورم", "kidney kidneys renal urine pee foam foamy protein creatinine feet ankle ankles swollen nephritis"],
-    ["skin-sun", "الجلد والشمس", "Skin and sun", "شمس جلد بشره طفح حبوب وجه وجهي خد احمر حكه واقي ضوء شعر شعري تساقط يتساقط بحر قرحه فم انف", "sun skin rash face cheek cheeks red itch sunscreen light hair loss falling beach mouth nose ulcer"],
+    ["kidneys", "الكلى والذئبة", "Kidneys and lupus", "كلي كليه كلوي بول بولي رغوه رغوي بروتين زلال كرياتينين قدمين رجلي تورم upcr egfr خزعه ضغط", "kidney kidneys renal urine pee foam foamy protein creatinine feet ankle ankles swollen nephritis upcr egfr gfr biopsy pressure dialysis"],
+    ["skin-sun", "الجلد والشمس", "Skin and sun", "شمس جلد بشره طفح حبوب وجه وجهي خد احمر حكه واقي ضوء شعر شعري تساقط يتساقط بحر قرحه فم انف ندبه ندبات بقعه بقع حلقات فقاعات فراشه", "sun skin rash face cheek cheeks red itch sunscreen light hair loss falling beach mouth nose ulcer scar scars patch patches blisters butterfly"],
     ["uae-life", "الشمس والحر ورمضان في الإمارات", "Sun, heat and Ramadan in the UAE", "حر حراره صيف رمضان صيام اصوم صوم افطار سحور شمس سياره امارات تكييف رطوبه عمره حج", "heat hot summer ramadan fast fasting iftar suhoor sun uv car uae emirates humidity umrah hajj"],
-    ["pregnancy", "الحمل والذئبة", "Pregnancy and lupus", "حمل حامل اطفال طفل ولاده انجاب رضاعه زواج دوره منع", "pregnant pregnancy baby child birth breastfeeding fertility marriage contraception period"],
+    ["pregnancy", "الحمل والذئبة", "Pregnancy and lupus", "حمل حامل اطفال طفل ولاده انجاب رضاعه زواج دوره منع احمل نحمل تحمل احبل حبل انجب اجهاض مانع", "pregnant pregnancy baby child birth breastfeeding fertility marriage contraception period conceive miscarriage birth control"],
     ["@fatigue", "التعب: من أين أبدأ؟", "", "تعب تعبان تعبانه متعب ارهاق مرهق مرهقه طاقه طاقتي خمول كسل نوم انام ضعف", ""],
     ["today", "كيف طاقتك اليوم؟", "How is your energy today?", "طاقه طاقتي تعبان تعبانه تعب اليوم مرهق خطوه", "tired energy today exhausted fatigue low step"],
     ["living", "الحياة اليومية مع الذئبة", "Everyday life with lupus", "حياه يوم نوم انام رياضه مشي حركه عمل دوام دراسه جامعه مدرسه اكل نفسيه حزن حزين اكتئاب قلق توتر ضغط سفر تعب", "life daily sleep exercise walk move work job study school food mood sad depressed depression anxiety stress travel tired tiredness fatigue exhausted"],
@@ -93,7 +93,7 @@
   const el = (tag, className, text) => { const e = document.createElement(tag); if (className) e.className = className; if (text) e.textContent = text; return e; };
   const phone = (label, number) => { const a = el("a", "", label); a.href = "tel:" + number; return a; };
   const t = (ar, english) => en ? english : ar;
-  const search = () => {
+  const search = (sent) => {
     const raw = plain(input.value).replace(/\s+/g, " ").trim();
     results.replaceChildren();
     if (raw.length < 2) return;
@@ -110,11 +110,11 @@
     const asked = [...new Set(words(raw).map(stem))].filter((w) => w.length > 1);
     const found = index.map((p) => ({ p, n: asked.reduce((sum, w) => sum + (p.keys.has(w) ? 2 : [...p.keys].some((k) => same(w, k)) ? 1 : 0), 0) })).filter((x) => x.n).sort((a, b) => b.n - a.n).slice(0, 3);
     found.forEach(({ p }) => { const a = el("a", "", p.title); a.href = p.page.startsWith("@") ? p.page.slice(1) + ".html" : p.page + suffix; results.append(a); });
-    if (!found.length && raw.length > 2) results.append(el("p", "", t("لم أجد صفحة مناسبة. جرّب كلمة واحدة، مثل: شمس، مفاصل، تعب، كلى.", "No page matches yet. Try one word, such as sun, joints, tired or kidneys.")));
+    if (!found.length && (raw.length > 2 || sent === true)) results.append(el("p", "", t("لم أجد صفحة مناسبة. جرّب كلمة واحدة، مثل: شمس، مفاصل، تعب، كلى.", "No page matches yet. Try one word, such as sun, joints, tired or kidneys.")));
   };
   let wait = 0;
   input.addEventListener("input", () => { clearTimeout(wait); wait = setTimeout(search, 160); });
-  input.form?.addEventListener("submit", (e) => { e.preventDefault(); clearTimeout(wait); search(); (results.querySelector("a") || input).focus(); });
+  input.form?.addEventListener("submit", (e) => { e.preventDefault(); clearTimeout(wait); search(true); (results.querySelector("a") || input).focus(); });
   document.querySelectorAll("[data-try]").forEach((b) => b.addEventListener("click", () => { input.value = b.textContent; search(); input.focus(); }));
 })();
 /* The four-step text moved to the patient tools page: old links such as index.html#self-management go there. */

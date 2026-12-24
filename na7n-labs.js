@@ -1,4 +1,4 @@
-/* Pages with a picture to touch (lab tests, kidneys): choose a picture, touch a word on it, read one card, and take its question to the visit card.
+/* Pages with a picture to touch (lab tests, kidneys, sun and skin, symptoms, about lupus, questions, treatment): choose a picture, touch a word on it, read one card, and take its question to the visit card.
    The words, their places and the cards are in the page. It never asks for a result, and never says what a result means for the reader.
    Without this script all the cards are open, one under the other. Nothing is sent. */
 (() => {
@@ -87,6 +87,8 @@
     asks.classList.add("is-live"); asks.before(el("p", "nx-lab-tip", t("المس السؤال لتضيفه إلى بطاقة موعدك.", "Touch a question to add it to your visit card."))); asks.after(foot); state();
   }
 
-  const first = location.hash.replace(/^#lab-/, "");
-  if (location.hash.startsWith("#lab-") && cards.has(first)) open(first); else show();
+  // a link to a card: its own name, or the name that this place had on the older page
+  const go = () => { const at = document.getElementById(location.hash.slice(1)), id = at?.closest(".nx-lab")?.id.slice(4); if (id) open(id); return !!id; };
+  if (!go()) show();
+  addEventListener("hashchange", go);
 })();
