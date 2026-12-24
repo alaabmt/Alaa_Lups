@@ -17,6 +17,27 @@ window.na7nCardWords = (() => {
     ["ما العلامات التي يجب أن أفطر عندها وأتصل بكم؟", "Which signs mean I should break the fast and call you?"],
     ["هل أحتاج إلى تحليل قبل رمضان أو بعده؟", "Do I need a test before or after Ramadan?"]
   ];
+  // the questions of the lab tests page (diagnosis-tests)
+  const LABS = [
+    ["هل تتوافق نتيجة ANA مع أعراضي، وهل أحتاج إلى فحوصات أخرى؟", "Does my ANA result fit my symptoms, and do I need other tests?"],
+    ["هل تغيّر Anti-dsDNA عن نتائجي السابقة، وهل هذا التغيّر مهم؟", "Has my anti-dsDNA changed from my earlier results, and does the change matter?"],
+    ["هل تضيف نتيجة Anti-Sm شيئًا إلى التشخيص في حالتي؟", "Does the anti-Sm result add something to the diagnosis in my case?"],
+    ["هل أحتاج إلى إعادة فحص الأجسام المضادة للفوسفوليبيد، وهل تؤثر النتيجة في خطة الحمل أو خطر الجلطات؟", "Do I need to repeat the antiphospholipid test, and does it affect pregnancy plans or the risk of clots?"],
+    ["هل أحتاج إلى فحص Anti-Ro وAnti-La قبل الحمل؟", "Do I need the anti-Ro and anti-La test before a pregnancy?"],
+    ["هل التغيّر في تعداد الدم من المرض أم من الدواء أم من سبب آخر؟", "Is the change in my blood count from the disease, from the medicine or from something else?"],
+    ["هل لتغيّر C3 أو C4 معنى في حالتي؟", "Does a change in C3 or C4 mean something in my case?"],
+    ["إذا ارتفع ESR أو CRP، فهل السبب الذئبة أم شيء آخر مثل العدوى؟", "If my ESR or CRP is high, is it from lupus or from something else, such as an infection?"],
+    ["هل عمل الكلى عندي مستقر مقارنة بنتائجي السابقة؟", "Is the work of my kidneys stable compared with my earlier results?"],
+    ["هل هذا الفحص لمتابعة المرض أم لمراقبة أمان الدواء؟", "Is this test to follow the disease or to check that my medicine is safe?"],
+    ["هل ظهر في تحليل البول شيء جديد، وهل أحتاج إلى قياس كمية البروتين؟", "Is there something new in my urine test, and do I need to have the protein measured?"],
+    ["هل نسبة البروتين في البول مستقرة أم تتغيّر؟", "Is the protein in my urine stable or changing?"],
+    ["ماذا ستضيف الخزعة، وهل ستغيّر العلاج؟", "What will the biopsy add, and will it change the treatment?"],
+    ["لماذا طُلب هذا الفحص؟", "Why was this test ordered?"],
+    ["هل هذا التغيّر في النتيجة مهم أم متوقع؟", "Is this change in the result important or expected?"],
+    ["هل يمكن أن يكون للنتيجة سبب غير الذئبة؟", "Could something other than lupus explain the result?"],
+    ["هل أحتاج إلى إعادة الفحص، ومتى؟", "Do I need to repeat the test, and when?"],
+    ["هل تؤثر النتيجة في أمان علاجي؟", "Does the result affect the safety of my treatment?"]
+  ];
   /* Ready sentences: [Arabic, English, what to tell the reader at once]. They say what the reader feels or cannot do.
      They name no disease, give no dose and no score. Chest signs and fever have none on purpose: they should not wait for a visit. */
   const TELL = {
@@ -47,7 +68,7 @@ window.na7nCardWords = (() => {
   const OPPOSITE = [["لا تغيّر مهم", "*"], ["القرحة تؤلمني", "القرحة لا تؤلمني"], ["تساعدني الراحة", "لا تساعدني الراحة"], ["كما على العلبة", "أوقفته"]];
   // these can start at different times, so each can carry its own time: "a new rash, since today."
   const TIMED = new Set([...CHANGES.slice(0, 4), ...PLACE_SAYS.brain, PLACE_SAYS.skin[0], PLACE_SAYS.skin[2], ...PLACE_SAYS.kidney].map(([ar]) => ar)), TIMELESS = CHANGES[4];
-  const PHRASES = [...TIMES, ...QUESTIONS, ...CHANGES, ...DAY.flatMap(([, says]) => says), ...TAKING, ...Object.values(PLACE_SAYS).flat()];
+  const PHRASES = [...TIMES, ...QUESTIONS, ...LABS, ...CHANGES, ...DAY.flatMap(([, says]) => says), ...TAKING, ...Object.values(PLACE_SAYS).flat()];
   const PLACES = { brain: "Head and memory", mouth: "Mouth and nose", fingers: "Finger colour", tired: "Tiredness", skin: "Skin and hair", chest: "Chest", kidney: "Kidneys", joint: "Joints" };
   const MEDICINES = [
     ["هيدروكسي كلوروكوين", "Hydroxychloroquine"], ["هيدروكسي كلوروكين", "Hydroxychloroquine"], ["هيدروكسيكلوروكوين", "Hydroxychloroquine"], ["هيدروكسيكلوروكين", "Hydroxychloroquine"],
@@ -160,5 +181,5 @@ window.na7nCardWords = (() => {
     };
     watch(field, paint); return box;
   };
-  return { TIMES, AFTER, TIMED, parts, when, QUESTIONS, CHANGES, DAY, TAKING, PLACE_SAYS, PHRASES, PLACES, MEDICINES, isArabic, phrase, medicine, sentences, bare, has, ready, groups };
+  return { TIMES, AFTER, TIMED, parts, when, QUESTIONS, CHANGES, DAY, TAKING, PLACE_SAYS, LABS, PHRASES, PLACES, MEDICINES, isArabic, phrase, medicine, sentences, bare, has, ready, groups };
 })();
