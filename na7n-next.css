@@ -6,11 +6,11 @@
 body,button,input,select,textarea,html[lang="en"] body{font-family:"Readex Pro",Tahoma,Arial,sans-serif}
 html[lang="en"] .home-page,html[lang="en"] .home-page.nx-home,html[lang="en"] .home-back-top{font-family:"Readex Pro",Arial,sans-serif}
 .nx-i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.nx-wrap{width:min(1140px,90vw);margin-inline:auto}
+.nx-wrap{width:min(var(--nx-w,1140px),90vw);margin-inline:auto}
 .nx-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* ---------- header ---------- */
-header.site-header.nx-header{--nx-edge:max(20px,5vw,calc((100vw - 1140px)/2));display:flex!important;flex-flow:row nowrap!important;align-items:center!important;justify-content:flex-start;gap:14px;min-height:68px;padding:10px var(--nx-edge)!important;background:var(--nx-paper);border-bottom:1px solid #eadff2;position:sticky;top:0;z-index:120;backdrop-filter:none;box-sizing:border-box}
+header.site-header.nx-header{--nx-edge:max(20px,5vw,calc((100vw - var(--nx-w,1140px))/2));display:flex!important;flex-flow:row nowrap!important;align-items:center!important;justify-content:flex-start;gap:14px;min-height:68px;padding:10px var(--nx-edge)!important;background:var(--nx-paper);border-bottom:1px solid #eadff2;position:sticky;top:0;z-index:120;backdrop-filter:none;box-sizing:border-box}
 .nx-header .na7n-header-brand{display:contents}
 .nx-header .na7n-header-logo{order:1;margin-inline-end:auto;font-size:20px;font-weight:700;color:var(--nx-night)}
 .nx-header .nx-nav{order:2;display:flex;align-items:center;gap:4px}
@@ -54,7 +54,7 @@ header.site-header.nx-header{--nx-edge:max(20px,5vw,calc((100vw - 1140px)/2));di
 @media(max-width:360px){.nx-header .na7n-header-logo span{max-width:70px;white-space:normal;line-height:1.2;font-size:14px}}
 
 /* ---------- reading comfort ---------- */
-.nx-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px;width:min(1140px,90vw);margin:10px auto}
+.nx-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px;width:min(var(--nx-w,1140px),90vw);margin:10px auto}
 .nx-bar button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:44px;min-height:44px;padding:0 13px;border:0;border-radius:22px;background:var(--nx-mist);color:var(--nx-ink);font-size:15px;font-weight:500;line-height:1;cursor:pointer}
 .nx-bar button:hover{background:var(--nx-lilac)}
 .nx-bar button:disabled{opacity:.45;cursor:default}
@@ -82,7 +82,7 @@ html.nx-night .nx-scene:not([data-energy=low]) .nx-sky .h2{fill:#e9dcf8}html.nx-
 .nx-page{color:var(--nx-ink);font-size:17px;line-height:1.7;overflow-x:clip}
 .nx-page h1,.home-page.nx-home h1{letter-spacing:0;text-wrap:balance}
 .nx-page h2,.nx-home h2{letter-spacing:0;font-weight:700;text-wrap:balance}
-.nx-title{width:min(1140px,90vw);margin:0 auto;padding-top:14px}
+.nx-title{width:min(var(--nx-w,1140px),90vw);margin:0 auto;padding-top:14px}
 .nx-title h1{margin:0;font-size:clamp(29px,4.4vw,46px);line-height:1.35;font-weight:700}
 .nx-title p{max-width:640px;margin:8px 0 0;font-size:18px;line-height:1.75;color:var(--nx-soft)}
 .nx-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:8px 24px;border:0;border-radius:20px;background:var(--nx-plum);color:#fff;font-size:17px;font-weight:600;line-height:1.4;text-align:center;text-decoration:none;cursor:pointer;box-sizing:border-box}
@@ -102,7 +102,7 @@ html.nx-night .nx-scene:not([data-energy=low]) .nx-sky .h2{fill:#e9dcf8}html.nx-
 .nx-chips button,.nx-chips a{display:inline-flex;align-items:center;min-height:44px;padding:4px 16px;border:0;border-radius:22px;background:var(--nx-mist);color:var(--nx-ink);font-size:16px;font-weight:500;line-height:1.4;cursor:pointer;text-decoration:none}
 .nx-chips button:hover,.nx-chips a:hover{background:var(--nx-lilac)}
 .nx-chips button[aria-pressed=true]{background:var(--nx-plum);color:#fff}
-.nx-sources{width:min(1140px,90vw);margin:44px auto 0;padding:22px 0 0;border-top:1px solid #e3d7eb;font-size:15px;line-height:1.8;color:var(--nx-soft)}
+.nx-sources{width:min(var(--nx-w,1140px),90vw);margin:44px auto 0;padding:22px 0 0;border-top:1px solid #e3d7eb;font-size:15px;line-height:1.8;color:var(--nx-soft)}
 .nx-sources h2{margin:0 0 8px;font-size:19px;line-height:1.5}
 .nx-sources ul{margin:0 0 12px;padding-inline-start:20px}
 .nx-sources a{color:var(--nx-plum);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
@@ -451,7 +451,7 @@ html[lang=en] .nx-home h1{line-height:1.18}
 .nx-results>a span{font-size:15px;font-weight:400;color:var(--nx-soft)}
 .nx-results>p:not(.nx-urgent){margin:0;padding:12px 22px;border-radius:20px;background:#fff}
 .nx-home .nx-sky-front{width:clamp(240px,40vw,500px)}
-.nx-home .nx-part{width:min(1140px,90vw);margin:0 auto;padding:54px 0 0;scroll-margin-top:80px}
+.nx-home .nx-part{width:min(var(--nx-w,1140px),90vw);margin:0 auto;padding:54px 0 0;scroll-margin-top:80px}
 .nx-home .nx-part>h2{margin:0;font-size:clamp(25px,3vw,36px);line-height:1.35}
 .nx-home .nx-part>p{max-width:640px;margin:6px 0 0;font-size:18px;color:var(--nx-soft)}
 .nx-doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
@@ -493,7 +493,7 @@ html[dir=rtl] .nx-place svg{transform:scaleX(-1)}
 .nx-more-info[open]{padding-bottom:20px}
 .nx-more-info .section,.nx-more-info .sm-home-section{width:auto!important;margin:0 20px 16px!important;padding:22px!important;border-radius:24px;background:#fff!important}
 .nx-home .home-safety{padding-top:54px}
-p.nx-sources{width:min(1140px,90vw);margin:0 auto;padding:4px 0 44px;box-sizing:border-box;text-align:center;font-size:16px;line-height:1.8}
+p.nx-sources{width:min(var(--nx-w,1140px),90vw);margin:0 auto;padding:4px 0 44px;box-sizing:border-box;text-align:center;font-size:16px;line-height:1.8}
 p.nx-sources a{display:inline-block;padding:4px 0;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .nx-fold{width:min(940px,calc(100% - 36px));margin:0 auto;padding:0 0 26px}
 .nx-fold .home-daily-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:16px}
