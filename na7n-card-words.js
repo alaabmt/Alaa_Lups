@@ -38,6 +38,22 @@ window.na7nCardWords = (() => {
     ["هل أحتاج إلى إعادة الفحص، ومتى؟", "Do I need to repeat the test, and when?"],
     ["هل تؤثر النتيجة في أمان علاجي؟", "Does the result affect the safety of my treatment?"]
   ];
+  // the questions of the kidney page (kidneys); two more of them are in the list above
+  const KIDNEYS = [
+    ["هل كليتاي بخير الآن؟", "Are my kidneys well now?"],
+    ["هل عندي التهاب في الكلى؟", "Do I have kidney inflammation?"],
+    ["هل يوجد بروتين في بولي؟", "Is there protein in my urine?"],
+    ["متى فحص البول القادم؟", "When is my next urine test?"],
+    ["ما سبب التورم في قدميّ أو حول عينيّ؟", "What causes the swelling in my feet or around my eyes?"],
+    ["هل تغيّر البول عندي يحتاج إلى فحص؟", "Does the change in my urine need a test?"],
+    ["هل ضغط دمي مناسب لحماية الكلى؟", "Is my blood pressure right to protect my kidneys?"],
+    ["هل ظهر في فحص البول شيء لم يكن من قبل؟", "Does my urine test show something that was not there before?"],
+    ["ما هدفنا للبروتين في البول، ومتى نعيد القياس؟", "What is our goal for the protein in my urine, and when do we measure it again?"],
+    ["هل تتحسن نتائج الكلى عندي مع الوقت؟", "Are my kidney results getting better over time?"],
+    ["ما هدف علاج الكلى، ومتى نعرف أنه يعمل؟", "What is the goal of my kidney treatment, and when will we know that it works?"],
+    ["هل أحتاج إلى طبيب كلى؟", "Do I need a kidney doctor?"],
+    ["متى أتصل بكم قبل الموعد؟", "When should I call you before my visit?"]
+  ];
   /* Ready sentences: [Arabic, English, what to tell the reader at once]. They say what the reader feels or cannot do.
      They name no disease, give no dose and no score. Chest signs and fever have none on purpose: they should not wait for a visit. */
   const TELL = {
@@ -68,7 +84,7 @@ window.na7nCardWords = (() => {
   const OPPOSITE = [["لا تغيّر مهم", "*"], ["القرحة تؤلمني", "القرحة لا تؤلمني"], ["تساعدني الراحة", "لا تساعدني الراحة"], ["كما على العلبة", "أوقفته"]];
   // these can start at different times, so each can carry its own time: "a new rash, since today."
   const TIMED = new Set([...CHANGES.slice(0, 4), ...PLACE_SAYS.brain, PLACE_SAYS.skin[0], PLACE_SAYS.skin[2], ...PLACE_SAYS.kidney].map(([ar]) => ar)), TIMELESS = CHANGES[4];
-  const PHRASES = [...TIMES, ...QUESTIONS, ...LABS, ...CHANGES, ...DAY.flatMap(([, says]) => says), ...TAKING, ...Object.values(PLACE_SAYS).flat()];
+  const PHRASES = [...TIMES, ...QUESTIONS, ...LABS, ...KIDNEYS, ...CHANGES, ...DAY.flatMap(([, says]) => says), ...TAKING, ...Object.values(PLACE_SAYS).flat()];
   const PLACES = { brain: "Head and memory", mouth: "Mouth and nose", fingers: "Finger colour", tired: "Tiredness", skin: "Skin and hair", chest: "Chest", kidney: "Kidneys", joint: "Joints" };
   const MEDICINES = [
     ["هيدروكسي كلوروكوين", "Hydroxychloroquine"], ["هيدروكسي كلوروكين", "Hydroxychloroquine"], ["هيدروكسيكلوروكوين", "Hydroxychloroquine"], ["هيدروكسيكلوروكين", "Hydroxychloroquine"],
@@ -181,5 +197,5 @@ window.na7nCardWords = (() => {
     };
     watch(field, paint); return box;
   };
-  return { TIMES, AFTER, TIMED, parts, when, QUESTIONS, CHANGES, DAY, TAKING, PLACE_SAYS, LABS, PHRASES, PLACES, MEDICINES, isArabic, phrase, medicine, sentences, bare, has, ready, groups };
+  return { TIMES, AFTER, TIMED, parts, when, QUESTIONS, CHANGES, DAY, TAKING, PLACE_SAYS, LABS, KIDNEYS, PHRASES, PLACES, MEDICINES, isArabic, phrase, medicine, sentences, bare, has, ready, groups };
 })();

@@ -256,7 +256,8 @@ html:has(.nx-body-stage) .site-header{position:relative!important}
 .nx-lab .nx-part .nx-list li{font-size:17px}
 .nx-lab-parts{display:grid;gap:12px}
 .nx-lab-parts .nx-part>summary{min-height:62px;font-size:19px}
-.nx-lab-urgent{margin-top:18px}.nx-lab-urgent h2{margin:0 0 10px;font-size:clamp(22px,2.6vw,29px);line-height:1.4}
+.nx-lab-urgent{display:grid;gap:12px;margin-top:18px}.nx-soon{margin:0;padding:16px 20px;border-radius:20px;background:var(--nx-peach);font-size:17px;line-height:1.7;font-weight:500}.nx-lab-urgent .nx-urgent a{display:flex;align-items:center;justify-content:center;min-height:52px;margin-top:12px;padding:6px 18px;border-radius:18px;background:#fff;color:var(--nx-red);font-size:19px;line-height:1.4;text-align:center;text-decoration:none}
+.nx-lab-urgent h2{margin:0;font-size:clamp(22px,2.6vw,29px);line-height:1.4}
 .nx-lab-links{margin:10px 0 0;padding:0;list-style:none}
 .nx-lab-tip{font-weight:600}
 .nx-lab-asks.is-live{gap:10px}.nx-lab-asks.is-live li{padding:0}.nx-lab-asks.is-live li::before{display:none}
@@ -268,6 +269,7 @@ html:has(.nx-body-stage) .site-header{position:relative!important}
 .nx-lab-asks+.nx-lab-next{margin-top:14px}
 @media(max-width:860px){.nx-lab-grid{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:16px}.nx-lab-stage{grid-row:auto}.nx-lab-grid .nx-panel{padding:0}.nx-lab{gap:10px;padding:16px 16px 18px}.nx-lab p{line-height:1.65}.nx-lab-ask{padding:12px 14px}.nx-lab-ask>p{font-size:18px;line-height:1.55}}
 @media(max-width:760px){.nx-lab-open,.nx-lab{scroll-margin-block:10px calc(80px + env(safe-area-inset-bottom,0px))}.nx-lab-samples button{min-height:80px;padding:6px}.nx-lab-samples svg{width:40px;height:40px}}
+@media(max-width:360px){.nx-lab-samples{grid-template-columns:repeat(3,minmax(min-content,1fr));gap:6px}.nx-lab-samples button{padding-inline:3px}}
 
 /* ---------- visit card ---------- */
 .nx-visit{background:linear-gradient(var(--nx-lilac),var(--nx-lilac)) no-repeat 0 0/100% 330px}

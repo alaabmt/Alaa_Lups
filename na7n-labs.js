@@ -1,54 +1,35 @@
-/* The lab tests page: touch the sample, touch a word on the picture, read one card, and take its question to the visit card.
-   It says what a test is for. It never asks for a result, and never says what a result means for the reader.
+/* Pages with a picture to touch (lab tests, kidneys): choose a picture, touch a word on it, read one card, and take its question to the visit card.
+   The words, their places and the cards are in the page. It never asks for a result, and never says what a result means for the reader.
    Without this script all the cards are open, one under the other. Nothing is sent. */
 (() => {
   "use strict";
   const en = document.documentElement.lang === "en", t = (ar, english) => en ? english : ar;
   const visit = "my-visit" + (en ? "-en" : "") + ".html";
-  // every word on the picture: its corner, the place it points to, the part that lights up, and its tests
-  const SPOTS = {
-    blood: [
-      { side: "l", y: 12, at: [140, 90], part: "cells", name: t("خلايا الدم", "Blood cells"), tests: ["cbc"] },
-      { side: "r", y: 12, at: [250, 76], part: "antibodies", name: t("أجسام مضادة", "Antibodies"), tests: ["ana", "dsdna", "sm", "apl", "ro"] },
-      { side: "l", y: 226, at: [138, 184], part: "complement", name: t("المتممة", "Complement"), tests: ["c3"] },
-      { side: "r", y: 226, at: [254, 184], part: "inflam", name: t("الالتهاب", "Inflammation"), tests: ["esr"] },
-      { side: "l", y: 288, at: [182, 222], part: "organs", name: t("الكلى والكبد", "Kidneys and liver"), tests: ["egfr", "liver"] }
-    ],
-    urine: [
-      { side: "l", y: 12, at: [150, 96], part: "urine", name: t("تحليل البول", "Urine test"), tests: ["urine"] },
-      { side: "r", y: 12, at: [238, 92], part: "protein", name: t("كمية البروتين", "Amount of protein"), tests: ["upcr"] }
-    ],
-    kidney: [
-      { side: "l", y: 12, at: [146, 108], part: "work", name: t("عمل الكلى", "How they work"), tests: ["egfr"] },
-      { side: "l", y: 226, at: [194, 292], part: "water", name: t("البول", "Urine"), tests: ["urine", "upcr"] },
-      { side: "r", y: 226, at: [264, 222], part: "sample", name: t("عينة صغيرة", "Small sample"), tests: ["biopsy"] }
-    ]
-  };
   const main = document.querySelector("main"), samples = main.querySelector(".nx-lab-samples"), pic = main.querySelector(".nx-lab-pic"), panel = main.querySelector(".nx-panel"), store = window.na7nNotes;
+  // every word on a picture: its corner, the place it points to, the parts that light up, and its cards
+  const SPOTS = {};
+  pic.querySelectorAll(".nx-spot").forEach((b) => { const d = b.dataset; (SPOTS[d.on] ||= []).push({ b, side: d.side, y: +d.y, at: d.at.split(" ").map(Number), parts: d.lights.split(" "), tests: d.cards.split(" ") }); });
   const cards = new Map([...panel.querySelectorAll(".nx-lab")].map((c) => [c.id.slice(4), c]));
   const el = (tag, className, text) => { const e = document.createElement(tag); if (className) e.className = className; if (text) e.textContent = text; return e; };
   const press = (className, text, onClick) => { const b = el("button", className, text); b.type = "button"; b.addEventListener("click", onClick); return b; };
   const draw = (tag, attrs) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v)); return e; };
   const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
-  const paper = (id) => { const b = press("", cards.get(id).dataset.paper, () => open(id)); b.lang = "en"; b.dir = "ltr"; b.dataset.test = id; return b; };
-  let sample = "blood", spot = null, test = "";
+  const paper = (id) => { const { paper: code, name } = cards.get(id).dataset, b = press("", code || name, () => open(id)); if (code) { b.lang = "en"; b.dir = "ltr"; } b.dataset.test = id; return b; };
+  let sample = samples.children[0].dataset.sample, spot = null, test = "";
 
   /* the picture: words around the drawing, and a line from each word to its place */
   const buttons = new Map();
   Object.entries(SPOTS).forEach(([k, list]) => list.forEach((s) => {
-    const b = press("nx-spot", s.name, () => open(s.tests[0], s));
-    b.lang = en ? "en" : "ar"; b.dir = en ? "ltr" : "rtl"; b.style.top = (s.y / 350 * 100) + "%"; b.style[s.side === "l" ? "left" : "right"] = "2.5%";
-    buttons.set(s, [k, b]); pic.append(b);
+    s.b.addEventListener("click", () => open(s.tests[0], s));
+    s.b.style.top = (s.y / 350 * 100) + "%"; s.b.style[s.side === "l" ? "left" : "right"] = "2.5%";
+    buttons.set(s, [k, s.b]);
   }));
   [...samples.children].forEach((b) => b.addEventListener("click", () => { sample = b.dataset.sample; spot = null; test = ""; show(); }));
   samples.hidden = false;
 
-  /* one open card, with the other tests of the same word above it and the next step inside it */
-  const hint = el("p", "nx-lab-hint", t("المس كلمة على الصورة.", "Touch a word on the picture.")), box = el("div", "nx-lab-open"), row = el("div", "nx-chips nx-lab-row");
-  row.setAttribute("role", "group"); row.setAttribute("aria-label", t("فحوصات أخرى في هذه المجموعة", "Other tests in this group"));
-  const names = el("div", "nx-lab-names"), nameTitle = el("h3", "", t("أو اختر الاسم المكتوب في ورقتك", "Or choose the name on your paper")), all = el("div", "nx-chips");
-  nameTitle.id = "nx-lab-names"; all.setAttribute("role", "group"); all.setAttribute("aria-labelledby", nameTitle.id);
-  all.append(...[...cards.keys()].map(paper)); names.append(nameTitle, all);
+  /* one open card, with the other cards of the same word above it and the next step inside it */
+  const hint = el("p", "nx-lab-hint", t("المس كلمة على الصورة.", "Touch a word on the picture.")), box = el("div", "nx-lab-open"), row = panel.querySelector(".nx-lab-row"), names = panel.querySelector(".nx-lab-names"), all = names.querySelector(".nx-chips");
+  all.append(...[...cards.keys()].map(paper)); names.hidden = false;
   box.append(row, ...cards.values()); panel.replaceChildren(hint, box); panel.after(names);
 
   const next = el("div", "nx-lab-next"), said = el("p", "nx-saved");
@@ -63,7 +44,7 @@
     [...samples.children].forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.sample === sample)));
     pic.querySelectorAll("[data-scene]").forEach((svg) => {
       svg.toggleAttribute("hidden", svg.dataset.scene !== sample); if (svg.dataset.scene !== sample) return;
-      svg.classList.toggle("is-picked", !!spot); svg.querySelectorAll("[data-part]").forEach((g) => g.classList.toggle("is-on", g.dataset.part === spot?.part));
+      svg.classList.toggle("is-picked", !!spot); svg.querySelectorAll("[data-part]").forEach((g) => g.classList.toggle("is-on", !!spot?.parts.includes(g.dataset.part)));
       svg.querySelector("[data-lines]").replaceChildren(...SPOTS[sample].flatMap((s) => {
         const d = `M${s.side === "l" ? 112 : 278} ${s.y + 22}L${s.at[0]} ${s.at[1]}`;
         return [draw("path", { d, stroke: "#fff", "stroke-width": 4.5, opacity: .75 }), draw("path", { d, stroke: "#2f1b46", "stroke-width": 1.8 }), draw("circle", { cx: s.at[0], cy: s.at[1], r: 5, fill: s === spot ? "#ff6a1f" : "#fff", stroke: "#2f1b46", "stroke-width": 1.8 })];
