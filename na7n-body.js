@@ -61,7 +61,10 @@
   since.forEach((w, i) => time.append(press("", w, () => setTime(active, i))));
   // on a phone the panel is below the picture, so a stiff joint shows the way to the morning slider
   const toDawn = press("nx-palette-dawn", t("كم يستمر صباحًا؟", "How long in the morning?"), () => { const r = ui.dawn.querySelector("input"); r.focus({ preventScroll: true }); ui.dawn.scrollIntoView({ block: "center", behavior: calm() }); });
-  palette.append(question, feel, timeName, time, toDawn);
+  // the next step stands under the picture, where the reader's eyes are: add the note, then open the card
+  const next = el("div", "nx-palette-next"), nextSays = el("p", "nx-saved"), nextAdd = press("nx-btn", t("أضف إلى موعدي", "Add to my visit"), () => ui.add(nextOpen)), nextOpen = el("a", "nx-btn", t("افتح بطاقة موعدي", "Open my visit card"));
+  nextOpen.href = "my-visit" + suffix; next.append(toDawn, nextAdd, nextOpen);
+  palette.append(question, feel, timeName, time, nextSays, next);
   const put = (node, x, y, top = 0) => { node.style.left = (x / 390 * 100) + "%"; node.style.top = ((y - top) / 446 * 100) + "%"; return node; };
   const words = (f) => (J.feelOf(f) ? J.FEEL.filter(([k]) => f.includes(k)).map(([, w]) => w).join(t("، ", ", ")) : t("بلا وصف بعد", "not described yet")) + (J.timeOf(f) < 0 ? "" : J.AFTER[J.timeOf(f)]);
   const paint = (b, name, f, on) => { b.replaceChildren(J.icon(f)); b.classList.toggle("is-marked", f !== undefined); b.classList.toggle("is-active", on); b.setAttribute("aria-pressed", String(f !== undefined)); b.setAttribute("aria-label", name + (f === undefined ? "" : t("، ", ", ") + words(f))); };
@@ -97,6 +100,7 @@
     [...feel.children].forEach((b) => { b.disabled = !n; b.setAttribute("aria-pressed", String(!!f && f.includes(b.dataset.feel))); });
     time.hidden = timeName.hidden = !f; // the time comes after the feeling
     toDawn.hidden = !f || !f.includes("s");
+    palette.classList.toggle("is-asking", n > 0 && !J.feelOf(f)); nextAdd.classList.toggle("is-soft", n > 0 && !J.feelOf(f));
     if (f) [...time.children].forEach((b, i) => b.setAttribute("aria-pressed", String(active.every((id) => J.timeOf(marks[id]) === i))));
   };
   const changed = () => { undo = null; refresh(); };
@@ -170,24 +174,25 @@
     const began = el("b"), chips = el("div", "nx-chips"), began2 = el("div", "nx-ask"); began.id = "nx-began"; chips.setAttribute("role", "group"); chips.setAttribute("aria-labelledby", began.id); began2.append(began, chips);
     since.forEach((w, i) => chips.append(press("", w, () => { const all = Object.keys(marks), none = without(); if (all.length) setTime(none.length ? none : all, i); else { when = when === w ? "" : w; refresh(); } })));
     const status = el("p", "nx-saved"), actions = el("div", "nx-actions"), open = el("a", "nx-btn", t("افتح بطاقة موعدي", "Open my visit card")); status.setAttribute("role", "status"); open.href = "my-visit" + suffix;
-    const add = press("nx-btn", t("أضف إلى موعدي", "Add to my visit"), () => {
+    const addNote = (then) => {
       if (!Object.keys(marks).length && !own.trim()) { ui.say(t("المس مفصلًا في الصورة أولًا، أو اكتب ملاحظتك.", "Touch a joint on the picture first, or write your note.")); return; }
-      saved = save(); if (!saved) { ui.fail(); return; } ui.state(); open.focus({ preventScroll: true });
-    });
+      saved = save(); if (!saved) { ui.fail(); return; } ui.state(); then.focus({ preventScroll: true });
+    }, add = press("nx-btn", t("أضف إلى موعدي", "Add to my visit"), () => addNote(open));
     const clear = press("nx-joint-clear", "", () => {
       if (undo) { ({ marks, own, when, morning } = undo); undo = null; active = []; field.value = own; written = auto(); refresh(); return; }
       const before = { marks, own, when, morning }; marks = {}; active = []; when = ""; morning = null; refresh(); undo = before; ui.state();
     });
     const dawn = dawnPart();
     ui = {
-      field, stale, dawn: dawn.box, say: (m) => { status.hidden = false; status.textContent = m; }, fail: () => ui.say(t("لم تُحفظ الملاحظة. يمنع هذا المتصفح الحفظ.", "The note was not saved. This browser blocks saving.")),
+      field, stale, dawn: dawn.box, add: addNote, say: (m) => { status.hidden = nextSays.hidden = false; status.textContent = nextSays.textContent = m; }, fail: () => ui.say(t("لم تُحفظ الملاحظة. يمنع هذا المتصفح الحفظ.", "The note was not saved. This browser blocks saving.")),
       state: () => {
         dawn.state();
         const all = Object.values(marks).map(J.timeOf), none = without().length, times = new Set(all);
         began2.hidden = !none && times.size > 1; began.textContent = t("متى بدأ؟", "When did it start?") + (all.length < 2 ? "" : none && times.size > 1 ? t(" (المفاصل التي بلا مدة)", " (the joints without a time)") : t(" (كل المفاصل)", " (all the joints)"));
         [...chips.children].forEach((c, i) => c.setAttribute("aria-pressed", String(all.length ? times.size === 1 && times.has(i) : c.textContent === when)));
-        add.hidden = saved; open.hidden = !saved; status.hidden = !saved;
-        if (saved) status.textContent = t("الملاحظة وصورتها في بطاقة موعدك، وتتغيّر مع كل تعديل هنا.", "The note and its picture are on your visit card. They follow every change you make here.");
+        const any = all.length > 0; panel.classList.toggle("has-next", any); next.hidden = !any; nextAdd.hidden = saved; nextOpen.hidden = !saved;
+        add.hidden = saved; open.hidden = !saved; status.hidden = !saved; nextSays.hidden = !saved || !any;
+        if (saved) status.textContent = nextSays.textContent = t("الملاحظة وصورتها في بطاقة موعدك، وتتغيّر مع كل تعديل هنا.", "The note and its picture are on your visit card. They follow every change you make here.");
         clear.hidden = !Object.keys(marks).length && !undo; clear.textContent = undo ? t("تراجع عن المسح", "Undo") : t("امسح العلامات", "Clear the signs");
         buttons.get("joint").classList.toggle("has-note", saved);
       }
@@ -225,7 +230,7 @@
     svg.querySelector("[data-figure-root]").setAttribute("transform", figure === "child" && m === "map" ? "translate(39 80) scale(.8)" : "");
     drawLines(); drawMarks();
     if (m !== "map") { if (!ui) jointPanel(s); drawDots(); return; }
-    ui = null;
+    ui = null; panel.classList.remove("has-next");
     if (!s) {
       const start = el("div", "nx-actions"); start.append(press("nx-btn", t("حدّد مفاصلك على الصورة", "Mark your joints on the picture"), () => choose("joint")));
       panel.replaceChildren(el("h2", "", t("المس الصورة، أو اختر اسم المكان", "Touch the picture, or choose a place by name")), el("p", "", t("للمفاصل صورة خاصة: تلمس المفصل، وتختار ما تشعر به، فتُكتب الجملة لطبيبك.", "Joints have their own picture: touch a joint, choose what you feel, and the sentence for your doctor writes itself.")), start, el("p", "nx-quiet", t("تساعدك هذه الصفحة على التسجيل، ولا تشخّص المرض.", "This page helps you write things down. It does not diagnose.")));
@@ -275,6 +280,11 @@
     if (id) choose(id);
   });
   stage.append(palette); pic.append(layer);
+  // with large text or a short screen the box would cover the picture: then it rests under the picture, and the page moves to it
+  if (window.ResizeObserver) new ResizeObserver(() => {
+    const tall = palette.offsetHeight > innerHeight * .6, first = palette.classList.contains("is-asking") && palette.offsetHeight > innerHeight - 90;
+    palette.classList.toggle("is-tall", tall); if (tall && active.length) palette.scrollIntoView({ block: first ? "start" : "end", behavior: calm() });
+  }).observe(palette);
   window.addEventListener("popstate", () => show(true));
   show(false);
 })();

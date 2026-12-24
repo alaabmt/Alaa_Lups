@@ -241,6 +241,15 @@ html:has(.nx-body-stage) .site-header{position:relative!important}
 .nx-palette-time[hidden],.nx-palette p[hidden],.nx-palette-dawn[hidden]{display:none}
 .nx-palette-dawn{min-height:44px;padding:4px 10px;border:0;border-radius:14px;background:var(--nx-apricot);color:var(--nx-ink);font-size:16px;font-weight:600;line-height:1.4;cursor:pointer}
 @media(min-width:861px){.nx-palette-dawn{display:none}}
+/* the next step, under the picture. On a wide screen the same button in the text would be a second one, so only this one stays */
+.nx-palette.is-asking .nx-feel button{background:var(--nx-peach);border-color:var(--nx-plum)}
+.nx-palette.is-tall{position:relative;bottom:auto;scroll-margin-block-end:12px}
+@media(max-width:760px){.nx-palette.is-tall{bottom:auto;scroll-margin-block-end:calc(76px + env(safe-area-inset-bottom,0px))}}
+.nx-palette-next{display:flex;flex-wrap:wrap;gap:8px}
+.nx-palette-next>*{flex:1 1 130px;min-width:0;min-height:50px;padding:6px 12px;border-radius:18px}
+.nx-palette .nx-saved{padding:8px 14px;font-size:15px;font-weight:500;color:#17382c}
+.nx-palette-next[hidden],.nx-palette-next [hidden]{display:none}
+@media(min-width:861px){.nx-panel.has-next .nx-actions .nx-btn:not(.is-soft){display:none}.nx-panel.has-next .nx-saved{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}}
 /* morning stiffness: the sun is the handle of a normal range input that covers the whole sky */
 .nx-dawn{display:grid;gap:10px;padding:16px;border-radius:26px;background:var(--nx-mist);scroll-margin-block:20px}.nx-dawn[hidden]{display:none}
 .nx-dawn b{font-size:19px;line-height:1.5}.nx-dawn p{margin:0;font-size:16px;line-height:1.6}
